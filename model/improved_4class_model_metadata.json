@@ -1,0 +1,511 @@
+{
+  "model_name": "4-Class Illumination-Invariant Concrete Defect Ensemble (V3)",
+  "model_file": "model/improved_concrete_defect_4class_model.joblib",
+  "original_models_preserved": [
+    "model/concrete_defect_classifier_6class.joblib",
+    "model/improved_concrete_defect_model.joblib"
+  ],
+  "trained_classes": [
+    "Crack",
+    "Honeycombing",
+    "Spalling",
+    "Void"
+  ],
+  "dataset_audit": {
+    "unique_valid_images": 182,
+    "exact_duplicates_removed": 0,
+    "non_image_or_skipped": 1,
+    "distinct_scene_groups": 47,
+    "train_images_unique": 110,
+    "train_images_with_aug": 655,
+    "val_images": 38,
+    "holdout_test_images": 34
+  },
+  "oof_5fold_group_acc_pct": 54.95,
+  "oof_5fold_group_macro_f1_pct": 56.45,
+  "oof_fold_accuracies_pct": [
+    38.24,
+    36.84,
+    70.27,
+    63.89,
+    64.86
+  ],
+  "oof_confusion_matrix": [
+    [
+      44,
+      0,
+      29,
+      9
+    ],
+    [
+      13,
+      16,
+      2,
+      1
+    ],
+    [
+      15,
+      8,
+      16,
+      0
+    ],
+    [
+      4,
+      0,
+      1,
+      24
+    ]
+  ],
+  "oof_classification_report": {
+    "Crack": {
+      "precision": 0.5789473684210527,
+      "recall": 0.5365853658536586,
+      "f1-score": 0.5569620253164557,
+      "support": 82.0
+    },
+    "Honeycombing": {
+      "precision": 0.6666666666666666,
+      "recall": 0.5,
+      "f1-score": 0.5714285714285714,
+      "support": 32.0
+    },
+    "Spalling": {
+      "precision": 0.3333333333333333,
+      "recall": 0.41025641025641024,
+      "f1-score": 0.367816091954023,
+      "support": 39.0
+    },
+    "Void": {
+      "precision": 0.7058823529411765,
+      "recall": 0.8275862068965517,
+      "f1-score": 0.7619047619047619,
+      "support": 29.0
+    },
+    "accuracy": 0.5494505494505495,
+    "macro avg": {
+      "precision": 0.5712074303405572,
+      "recall": 0.5686069957516551,
+      "f1-score": 0.564527862650953,
+      "support": 182.0
+    },
+    "weighted avg": {
+      "precision": 0.5619648669184273,
+      "recall": 0.5494505494505495,
+      "f1-score": 0.5516300332038936,
+      "support": 182.0
+    }
+  },
+  "val_threshold_sweep": [
+    {
+      "reliable_prob_min": 0.52,
+      "reliable_margin_min": 0.14,
+      "validation_coverage_pct": 65.8,
+      "validation_accepted_acc_pct": 52.0,
+      "accepted_false_positive_rate_pct": 48.0,
+      "rejected_correct_fn_rate_pct": 5.3,
+      "ood_probe_rejection_pct": 26.3
+    },
+    {
+      "reliable_prob_min": 0.52,
+      "reliable_margin_min": 0.22,
+      "validation_coverage_pct": 60.5,
+      "validation_accepted_acc_pct": 52.2,
+      "accepted_false_positive_rate_pct": 47.8,
+      "rejected_correct_fn_rate_pct": 7.9,
+      "ood_probe_rejection_pct": 26.3
+    },
+    {
+      "reliable_prob_min": 0.52,
+      "reliable_margin_min": 0.3,
+      "validation_coverage_pct": 60.5,
+      "validation_accepted_acc_pct": 52.2,
+      "accepted_false_positive_rate_pct": 47.8,
+      "rejected_correct_fn_rate_pct": 7.9,
+      "ood_probe_rejection_pct": 26.3
+    },
+    {
+      "reliable_prob_min": 0.58,
+      "reliable_margin_min": 0.14,
+      "validation_coverage_pct": 60.5,
+      "validation_accepted_acc_pct": 52.2,
+      "accepted_false_positive_rate_pct": 47.8,
+      "rejected_correct_fn_rate_pct": 7.9,
+      "ood_probe_rejection_pct": 31.6
+    },
+    {
+      "reliable_prob_min": 0.58,
+      "reliable_margin_min": 0.22,
+      "validation_coverage_pct": 60.5,
+      "validation_accepted_acc_pct": 52.2,
+      "accepted_false_positive_rate_pct": 47.8,
+      "rejected_correct_fn_rate_pct": 7.9,
+      "ood_probe_rejection_pct": 31.6
+    },
+    {
+      "reliable_prob_min": 0.58,
+      "reliable_margin_min": 0.3,
+      "validation_coverage_pct": 60.5,
+      "validation_accepted_acc_pct": 52.2,
+      "accepted_false_positive_rate_pct": 47.8,
+      "rejected_correct_fn_rate_pct": 7.9,
+      "ood_probe_rejection_pct": 31.6
+    },
+    {
+      "reliable_prob_min": 0.62,
+      "reliable_margin_min": 0.14,
+      "validation_coverage_pct": 57.9,
+      "validation_accepted_acc_pct": 54.5,
+      "accepted_false_positive_rate_pct": 45.5,
+      "rejected_correct_fn_rate_pct": 7.9,
+      "ood_probe_rejection_pct": 52.6
+    },
+    {
+      "reliable_prob_min": 0.62,
+      "reliable_margin_min": 0.22,
+      "validation_coverage_pct": 57.9,
+      "validation_accepted_acc_pct": 54.5,
+      "accepted_false_positive_rate_pct": 45.5,
+      "rejected_correct_fn_rate_pct": 7.9,
+      "ood_probe_rejection_pct": 52.6
+    },
+    {
+      "reliable_prob_min": 0.62,
+      "reliable_margin_min": 0.3,
+      "validation_coverage_pct": 57.9,
+      "validation_accepted_acc_pct": 54.5,
+      "accepted_false_positive_rate_pct": 45.5,
+      "rejected_correct_fn_rate_pct": 7.9,
+      "ood_probe_rejection_pct": 52.6
+    },
+    {
+      "reliable_prob_min": 0.65,
+      "reliable_margin_min": 0.14,
+      "validation_coverage_pct": 55.3,
+      "validation_accepted_acc_pct": 52.4,
+      "accepted_false_positive_rate_pct": 47.6,
+      "rejected_correct_fn_rate_pct": 10.5,
+      "ood_probe_rejection_pct": 63.2
+    },
+    {
+      "reliable_prob_min": 0.65,
+      "reliable_margin_min": 0.22,
+      "validation_coverage_pct": 55.3,
+      "validation_accepted_acc_pct": 52.4,
+      "accepted_false_positive_rate_pct": 47.6,
+      "rejected_correct_fn_rate_pct": 10.5,
+      "ood_probe_rejection_pct": 63.2
+    },
+    {
+      "reliable_prob_min": 0.65,
+      "reliable_margin_min": 0.3,
+      "validation_coverage_pct": 55.3,
+      "validation_accepted_acc_pct": 52.4,
+      "accepted_false_positive_rate_pct": 47.6,
+      "rejected_correct_fn_rate_pct": 10.5,
+      "ood_probe_rejection_pct": 63.2
+    }
+  ],
+  "selected_thresholds": {
+    "reliable_prob_min": 0.65,
+    "reliable_margin_min": 0.14,
+    "uncertain_prob_floor": 0.38,
+    "max_entropy_norm": 0.82,
+    "ood_unknown_dist": 3.289,
+    "ood_uncertain_dist": 2.474
+  },
+  "holdout_test_acc_pct": 41.18,
+  "holdout_test_macro_f1_pct": 44.21,
+  "holdout_reliable_coverage_pct": 88.2,
+  "holdout_reliable_acc_pct": 43.33,
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      15,
+      0
+    ],
+    [
+      5,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      7,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      6
+    ]
+  ],
+  "classification_report": {
+    "Crack": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 15.0
+    },
+    "Honeycombing": {
+      "precision": 1.0,
+      "recall": 0.16666666666666666,
+      "f1-score": 0.2857142857142857,
+      "support": 6.0
+    },
+    "Spalling": {
+      "precision": 0.3181818181818182,
+      "recall": 1.0,
+      "f1-score": 0.4827586206896552,
+      "support": 7.0
+    },
+    "Void": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "accuracy": 0.4117647058823529,
+    "macro avg": {
+      "precision": 0.5795454545454546,
+      "recall": 0.5416666666666667,
+      "f1-score": 0.4421182266009852,
+      "support": 34.0
+    },
+    "weighted avg": {
+      "precision": 0.4184491978609626,
+      "recall": 0.4117647058823529,
+      "f1-score": 0.3262822370327441,
+      "support": 34.0
+    }
+  },
+  "per_class_errors": [
+    {
+      "file": "CRACK\\20251114_132219.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 76.06,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132220.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 84.85,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132221.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 89.74,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132222.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 91.38,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132224.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 88.35,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132237.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 91.98,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132238.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 90.61,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132240.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 93.2,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132241.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 92.59,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132242.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 93.04,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132259.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 50.31,
+      "second_class": "Void",
+      "status": "UNCERTAIN"
+    },
+    {
+      "file": "CRACK\\20251114_132300.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 54.71,
+      "second_class": "Crack",
+      "status": "UNCERTAIN"
+    },
+    {
+      "file": "CRACK\\20251114_132301.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 79.09,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132303.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 67.32,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_132304.jpg",
+      "actual": "Crack",
+      "predicted": "Spalling",
+      "top_score_pct": 76.7,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "HONEYCOMBING\\20251114_122121.jpg",
+      "actual": "Honeycombing",
+      "predicted": "Crack",
+      "top_score_pct": 90.55,
+      "second_class": "Spalling",
+      "status": "DETECTED"
+    },
+    {
+      "file": "HONEYCOMBING\\20251114_122123.jpg",
+      "actual": "Honeycombing",
+      "predicted": "Crack",
+      "top_score_pct": 59.7,
+      "second_class": "Spalling",
+      "status": "UNCERTAIN"
+    },
+    {
+      "file": "HONEYCOMBING\\20251114_122124.jpg",
+      "actual": "Honeycombing",
+      "predicted": "Crack",
+      "top_score_pct": 68.89,
+      "second_class": "Void",
+      "status": "DETECTED"
+    },
+    {
+      "file": "HONEYCOMBING\\20251114_122132.jpg",
+      "actual": "Honeycombing",
+      "predicted": "Crack",
+      "top_score_pct": 78.26,
+      "second_class": "Honeycombing",
+      "status": "DETECTED"
+    },
+    {
+      "file": "HONEYCOMBING\\20251114_122141.jpg",
+      "actual": "Honeycombing",
+      "predicted": "Crack",
+      "top_score_pct": 96.19,
+      "second_class": "Spalling",
+      "status": "DETECTED"
+    }
+  ],
+  "void_holdout_details": [
+    {
+      "file": "VOID\\images (38).jpeg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 65.53,
+      "second_class": "Spalling",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\IMG_20251106_114140639.jpg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 83.65,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\IMG_20251106_114223108.jpg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 88.69,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\IMG_20251106_114224064.jpg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 68.65,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\IMG_20251106_114226830.jpg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 53.38,
+      "second_class": "Crack",
+      "status": "UNCERTAIN"
+    },
+    {
+      "file": "VOID\\IMG_20251106_114228028.jpg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 88.65,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    }
+  ],
+  "unknown_rejection_evaluation": {
+    "unseen_efflorescence_count": 61,
+    "unseen_efflorescence_outcomes": {
+      "UNKNOWN": 3,
+      "UNCERTAIN": 22,
+      "DETECTED": 36
+    },
+    "unseen_efflorescence_rejection_pct": 41.0,
+    "synthetic_probe_count": 4,
+    "synthetic_probe_rejection_pct": 100.0
+  },
+  "limitations": "Trained on 4 classes (Crack, Honeycombing, Spalling, Void) with limited sample counts (29-82 raw files per class). Efflorescence and Segregation are excluded from trained classes and tested as unsupported/unknown inputs. Real-world field accuracy across unseen buildings and site cameras has not yet been externally benchmarked.",
+  "duration_seconds": 153.5,
+  "is_genuine_model": true
+}

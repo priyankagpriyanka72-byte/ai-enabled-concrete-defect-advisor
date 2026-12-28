@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>AI ENABLED CONCRETE DEFECT DETECTION AND REPAIR ADVISOR APP</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/app_icon_192.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/app_icon_192.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_version }}">
+</head>
+<body>
+    <!-- Compact Top Bar & Collapsible Hamburger Drawer -->
+    <header class="app-header">
+        <div class="header-container compact-header">
+            <div class="brand-group">
+                <button type="button" class="hamburger-btn" id="nav-hamburger-btn" aria-expanded="false" aria-controls="nav-drawer" onclick="toggleNavMenu()" title="Open Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Concrete Advisor Logo" class="brand-logo">
+                <div class="brand-text">
+                    <h1 class="brand-title">AI ENABLED CONCRETE DEFECT DETECTION AND REPAIR ADVISOR APP</h1>
+                </div>
+            </div>
+            <div class="header-status">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span class="status-text">HARDENED AI: {{ "ACTIVE (4-CLASS MOBILENETV3)" if metadata.is_genuine_model else "MODEL UNAVAILABLE" }}</span>
+                </div>
+                <div class="accuracy-badge" title="Leakage-free 5-fold group OOF accuracy across 181 clean 4-class images">
+                    <i class="fa-solid fa-chart-line"></i> 5-FOLD OOF ACC: {{ metadata.test_accuracy_pct }}%
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav-drawer" id="nav-drawer" aria-label="Primary Navigation">
+            <div class="nav-drawer-inner">
+                <button class="nav-tab active" data-target="dashboard-section">
+                    <i class="fa-solid fa-compass"></i> Dashboard
+                </button>
+                <button class="nav-tab" data-target="hardened-section">
+                    <i class="fa-solid fa-microscope"></i> Hardened Concrete Detection
+                </button>
+                <button class="nav-tab" data-target="fresh-section">
+                    <i class="fa-solid fa-droplet"></i> Fresh Concrete Assessment
+                </button>
+                <button class="nav-tab" data-target="advisory-section">
+                    <i class="fa-solid fa-book-bookmark"></i> Prevention and Repair Guide
+                </button>
+                <button class="nav-tab" data-target="history-section">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Detection History
+                </button>
+                <button class="nav-tab" data-target="report-section">
+                    <i class="fa-solid fa-file-pdf"></i> Inspection Reports
+                </button>
+                <button class="nav-tab" data-target="about-section">
+                    <i class="fa-solid fa-circle-info"></i> About Project
+                </button>
+            </div>
+        </nav>
+    </header>
+    <div class="nav-drawer-backdrop" id="nav-drawer-backdrop" onclick="closeNavMenu()"></div>
+
+    <main class="app-main">
+        <!-- ================================================================
+             0. COMPACT ENGINEERING DASHBOARD
+             ================================================================ -->
+        <section id="dashboard-section" class="tab-content active">
+            <div class="hero-banner compact-hero">
+                <div class="hero-content">
+                    <span class="sub-badge">CIVIL ENGINEERING INSPECTION &amp; REPAIR SUPPORT</span>
+                    <h2>Concrete Surface Defect Detection &amp; Repair Advisor</h2>
+                    <p>
+                        Inspect Hardened Concrete defects (<strong>Crack, Honeycombing, Spalling, Voids</strong>) with uncertainty rejection,
+                        run separate Fresh Concrete placement assessments, and export engineering PDF reports.
+                    </p>
+                    <div class="hero-actions">
+                        <button type="button" class="btn btn-primary btn-lg" onclick="switchTab('hardened-section')">
+                            <i class="fa-solid fa-microscope"></i> Hardened Concrete Detection
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-lg" onclick="switchTab('fresh-section')">
+                            <i class="fa-solid fa-droplet"></i> Fresh Concrete Assessment
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-box" style="margin-bottom: 1.25rem;">
+                <div class="panel-header" style="margin-bottom:0.75rem;">
+                    <h3><i class="fa-solid fa-diagram-project"></i> Standard Inspection Workflow</h3>
+                    <span class="badge-pill">Field Protocol</span>
+                </div>
+                <div class="workflow-strip">
+                    <div class="wf-step"><span class="wf-num">1</span><span>Capture / Upload</span></div>
+                    <div class="wf-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                    <div class="wf-step"><span class="wf-num">2</span><span>Image Validation</span></div>
+                    <div class="wf-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                    <div class="wf-step"><span class="wf-num">3</span><span>AI Defect Prediction</span></div>
+                    <div class="wf-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                    <div class="wf-step"><span class="wf-num">4</span><span>Causes &amp; Prevention</span></div>
+                    <div class="wf-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                    <div class="wf-step"><span class="wf-num">5</span><span>Actionable Repair</span></div>
+                    <div class="wf-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                    <div class="wf-step"><span class="wf-num">6</span><span>PDF Inspection Report</span></div>
+                </div>
+            </div>
+
+            <div class="class-cards-grid">
+                <div class="dash-card" onclick="switchTab('hardened-section')">
+                    <i class="fa-solid fa-camera-retro" style="color: var(--safety-amber);"></i>
+                    <h4>Hardened Concrete Detection</h4>
+                    <p>Classifies Crack, Honeycombing, Spalling, and Voids using calibrated 4-class AI + blur/non-concrete/unsupported screening.</p>
+                </div>
+                <div class="dash-card" onclick="switchTab('fresh-section')">
+                    <i class="fa-solid fa-droplet" style="color: var(--civil-cyan);"></i>
+                    <h4>Fresh Concrete Assessment</h4>
+                    <p>Screens Segregation, Bleeding, Plastic Shrinkage/Settlement Cracking, Slump Loss, and Premature Setting separately.</p>
+                </div>
+                <div class="dash-card" onclick="switchTab('advisory-section')">
+                    <i class="fa-solid fa-screwdriver-wrench" style="color: #10b981;"></i>
+                    <h4>Prevention and Repair Guide</h4>
+                    <p>Defect-specific causes, prevention methods, corrective measures, materials, and step-by-step repair procedures.</p>
+                </div>
+                <div class="dash-card" onclick="switchTab('history-section')">
+                    <i class="fa-solid fa-clock-rotate-left" style="color: #a855f7;"></i>
+                    <h4>Detection History &amp; Reports</h4>
+                    <p>Search saved site inspections, delete individual logs, and export engineer-ready multi-page PDF reports.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             1. HARDENED CONCRETE DEFECT DETECTION SECTION (SINGLE-COLUMN)
+             ================================================================ -->
+        <section id="hardened-section" class="tab-content">
+            <div class="section-header-card" style="border-left-color: #f59e0b;">
+                <div>
+                    <span class="sub-badge">HARDENED CONCRETE MODULE</span>
+                    <h2 style="font-family: var(--font-heading); font-size: 1.45rem;">Hardened Concrete Defect Detection</h2>
+                    <p style="color: var(--text-sub); font-size: 0.88rem; margin-top: 0.25rem;">
+                        Supports <strong>Crack, Honeycombing, Spalling, and Voids</strong> with image clarity, surface suitability, and unsupported-defect rejection.
+                    </p>
+                </div>
+                <div class="mode-pill-info" style="border-color: rgba(245,158,11,0.45); color: #fbbf24;">
+                    <i class="fa-solid fa-shield-halved"></i> 4-Class Calibrated AI
+                </div>
+            </div>
+
+            <div class="single-col-workspace">
+                <!-- Input & Pre-Detection Image Preview Card -->
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-upload"></i> Upload or Capture Concrete Photo</h3>
+                        <span class="badge-pill">JPG, JPEG, PNG</span>
+                    </div>
+
+                    <div class="upload-dropzone" id="drop-zone">
+                        <input type="file" id="file-input" accept="image/jpeg,image/png,image/jpg" style="display: none;">
+                        <div class="dropzone-content">
+                            <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                            <h4>Select Concrete Surface Image</h4>
+                            <p>Drag &amp; drop a photo or tap the large Upload button below</p>
+                            <button type="button" class="btn btn-primary btn-lg" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+                                <i class="fa-solid fa-folder-open"></i> Upload Image
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button type="button" class="btn btn-secondary flex-1" id="camera-btn" onclick="openCameraModal('hardened')">
+                            <i class="fa-solid fa-video"></i> Live Camera
+                        </button>
+                        <label class="btn btn-secondary flex-1 mobile-capture-label" for="mobile-camera-input">
+                            <i class="fa-solid fa-camera"></i> Capture Image
+                            <input type="file" id="mobile-camera-input" accept="image/*" capture="environment" style="display: none;">
+                        </label>
+                        <button type="button" class="btn btn-danger" id="clear-btn" onclick="clearInspection()">
+                            <i class="fa-solid fa-rotate-left"></i> Clear
+                        </button>
+                    </div>
+
+                    <!-- Immediate Pre-Detection Preview -->
+                    <div id="input-preview-wrap" class="input-preview-wrap" style="display: none;">
+                        <div class="picker-header" style="margin-bottom:0.45rem;">
+                            <h5><i class="fa-solid fa-image"></i> Selected Concrete Image Preview</h5>
+                            <span class="badge-pill" id="selected-image-name">Ready</span>
+                        </div>
+                        <div class="image-viewport-container" style="min-height: 200px; max-height: 320px;">
+                            <img id="input-preview-thumb" class="preview-img" style="max-height:300px;" alt="Selected Concrete Preview">
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Optional Site Measurements -->
+                    <details class="measurements-box" style="margin-top:0.85rem;">
+                        <summary style="cursor:pointer; font-size:0.85rem; font-weight:600; color:var(--safety-amber);">
+                            <i class="fa-solid fa-ruler-combined"></i> Optional Site Measurements (Crack Width, Depth, Member &amp; Leakage)
+                        </summary>
+                        <div class="measure-grid" style="margin-top:0.65rem;">
+                            <div class="form-group">
+                                <label for="m_member_type">Member Type</label>
+                                <select id="m_member_type" class="form-control form-control-sm">
+                                    <option value="">Not specified</option>
+                                    <option value="Slab">RCC Slab</option>
+                                    <option value="Beam">Beam</option>
+                                    <option value="Column">Column</option>
+                                    <option value="Wall">Concrete Wall</option>
+                                    <option value="Road/Pavement">Road / Pavement</option>
+                                    <option value="Foundation">Foundation</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="m_location">Location</label>
+                                <input type="text" id="m_location" class="form-control form-control-sm" placeholder="e.g. Mid-span soffit">
+                            </div>
+                            <div class="form-group">
+                                <label for="m_width">Crack Width (mm)</label>
+                                <input type="number" step="0.05" min="0" id="m_width" class="form-control form-control-sm" placeholder="e.g. 0.35">
+                            </div>
+                            <div class="form-group">
+                                <label for="m_depth">Defect Depth (mm)</label>
+                                <input type="number" step="1" min="0" id="m_depth" class="form-control form-control-sm" placeholder="e.g. 15">
+                            </div>
+                            <div class="form-group">
+                                <label for="m_length">Defect Length (mm)</label>
+                                <input type="number" step="1" min="0" id="m_length" class="form-control form-control-sm" placeholder="e.g. 400">
+                            </div>
+                            <div class="form-group">
+                                <label for="m_rebar">Rebar Exposed?</label>
+                                <select id="m_rebar" class="form-control form-control-sm">
+                                    <option value="Not sure">Not sure</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="m_leakage">Water Leakage?</label>
+                                <select id="m_leakage" class="form-control form-control-sm">
+                                    <option value="Not sure">Not sure</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="m_increasing">Defect Increasing?</label>
+                                <select id="m_increasing" class="form-control form-control-sm">
+                                    <option value="Not sure">Not sure</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </details>
+
+                    <button type="button" class="btn btn-primary btn-block btn-lg" id="analyse-btn" onclick="runAnalysis()" disabled style="margin-top: 1rem;">
+                        <i class="fa-solid fa-magnifying-glass"></i> Detect Defect
+                    </button>
+
+                    <!-- Loading Progress Indicator right below Detect button -->
+                    <div class="loading-inline-bar" id="loading-overlay" style="display: none;">
+                        <div class="spinner"></div>
+                        <div>
+                            <h4 style="font-size:0.95rem; margin:0;">Detecting Concrete Surface Condition...</h4>
+                            <p style="font-size:0.8rem; color:var(--text-sub); margin:0.15rem 0 0 0;">Checking image clarity, concrete surface suitability, and 4-class calibrated defect score...</p>
+                        </div>
+                    </div>
+
+                    <div class="sample-picker-box">
+                        <div class="picker-header">
+                            <h5><i class="fa-solid fa-vials"></i> Quick Test Samples</h5>
+                            <span class="text-muted">1-Click Test</span>
+                        </div>
+                        <div class="sample-chips-wrap">
+                            <button class="sample-chip" onclick="testSample('crack_sample.jpg')"><span class="dot" style="background:#e11d48;"></span> Crack</button>
+                            <button class="sample-chip" onclick="testSample('honeycombing_sample.jpg')"><span class="dot" style="background:#d97706;"></span> Honeycombing</button>
+                            <button class="sample-chip" onclick="testSample('spalling_sample.jpg')"><span class="dot" style="background:#dc2626;"></span> Spalling</button>
+                            <button class="sample-chip" onclick="testSample('void_sample.jpg')"><span class="dot" style="background:#7c3aed;"></span> Voids</button>
+                            <button class="sample-chip chip-normal" onclick="testSample('nodefect_sample.jpg')"><span class="dot" style="background:#059669;"></span> No Defect (Uniformity Check)</button>
+                            <button class="sample-chip" onclick="testSample('efflorescence_sample.jpg')"><span class="dot" style="background:#0284c7;"></span> Efflorescence (Unsupported)</button>
+                            <button class="sample-chip chip-invalid" onclick="testSample('invalid_sample.jpg')"><span class="dot" style="background:#ef4444;"></span> Non-Concrete</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rejection Alert (Blurry / Non-Concrete / Invalid) -->
+                <div class="alert-banner alert-uncertain-grey" id="rejection-banner" style="display: none;">
+                    <div class="alert-icon"><i class="fa-solid fa-circle-question"></i></div>
+                    <div class="alert-content">
+                        <h4 id="rejection-title">Unable to identify the defect confidently. Please upload a clearer image.</h4>
+                        <p id="rejection-reason" style="margin-bottom:0.5rem;"></p>
+                        <ul class="advisory-list" id="rejection-instructions" style="margin-bottom:0.5rem;"></ul>
+                        <span class="disclaimer-badge" id="rejection-badge">Outcome C: Unable to Identify</span>
+                    </div>
+                </div>
+
+                <!-- SEQUENTIAL 1-12 RESULTS DIRECTLY BELOW UPLOADED IMAGE -->
+                <div class="results-dashboard" id="results-dashboard" style="display: none;">
+
+                    <!-- 1. Uploaded Image Preview & Inspection Map -->
+                    <div class="panel-box preview-box" id="result-step-1">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-image"></i> 1. Uploaded Image Preview</h3>
+                            <div class="view-toggles" id="view-toggles" style="display: none;">
+                                <button class="toggle-btn active" id="btn-show-original" onclick="toggleImageView('original')">Original</button>
+                                <button class="toggle-btn" id="btn-show-overlay" onclick="toggleImageView('overlay')">Edge &amp; Cavity Map</button>
+                                <button class="toggle-btn" id="btn-show-expl" onclick="toggleImageView('expl')" style="display:none;">Visual Explanation</button>
+                            </div>
+                        </div>
+                        <div class="image-viewport-container" id="viewport-container">
+                            <div class="placeholder-viewport" id="placeholder-viewport" style="display: none;">
+                                <i class="fa-solid fa-microscope placeholder-icon"></i>
+                                <p>Uploaded image preview will appear here</p>
+                            </div>
+                            <img id="preview-image" class="preview-img" style="display: none;" alt="Uploaded Concrete Surface">
+                            <img id="overlay-image" class="preview-img" style="display: none;" alt="OpenCV Inspection Map">
+                            <img id="expl-image" class="preview-img" style="display: none;" alt="Spatial Sensitivity Explanation">
+                        </div>
+                        <div class="cv-metrics-bar" id="cv-metrics-bar" style="display: none;">
+                            <div class="cv-metric-item"><span class="cv-metric-title">Edge Density:</span><span class="cv-metric-val" id="val-edge-density">-</span></div>
+                            <div class="cv-metric-item"><span class="cv-metric-title">Detected Cavities:</span><span class="cv-metric-val" id="val-cavities">-</span></div>
+                            <div class="cv-metric-item"><span class="cv-metric-title">Brightness:</span><span class="cv-metric-val" id="val-brightness">-</span></div>
+                            <div class="cv-metric-item"><span class="cv-metric-title">Sharpness:</span><span class="cv-metric-val" id="val-sharpness">-</span></div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Detected Defect Name, 3. Confidence Percentage & 4. Defect Description -->
+                    <div class="panel-box" id="outcome-summary-card">
+                        <div class="panel-header" style="margin-bottom: 0.75rem;">
+                            <h3><i class="fa-solid fa-clipboard-list"></i> CONCRETE DEFECT ANALYSIS RESULT</h3>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-sm btn-outline" onclick="saveCurrentHardenedToHistory()">
+                                    <i class="fa-solid fa-bookmark"></i> Save History
+                                </button>
+                                <button type="button" class="btn btn-sm btn-primary" onclick="sendHardenedToReport()">
+                                    <i class="fa-solid fa-file-pdf"></i> Download Inspection Report
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="status-banner" id="analysis-status-banner">
+                            <div style="font-size: 1.5rem;" id="analysis-status-icon"><i class="fa-solid fa-circle-check"></i></div>
+                            <div>
+                                <h4 id="analysis-status-text" style="font-family: var(--font-heading);">DETECTION STATUS</h4>
+                                <p id="analysis-status-sub" style="font-size: 0.85rem; margin-top: 0.2rem;"></p>
+                            </div>
+                        </div>
+
+                        <div class="result-header-card">
+                            <div class="defect-title-area">
+                                <span class="sub-badge" style="display:block; margin-bottom:0.25rem;">2. DETECTED DEFECT NAME</span>
+                                <span class="status-pill" id="result-badge-category">Hardened Concrete</span>
+                                <h2 id="result-defect-name">Pending</h2>
+                                <div class="second-class-pill" id="second-class-pill" style="display: none;">
+                                    <i class="fa-solid fa-scale-balanced"></i>
+                                    <span id="second-class-text">2nd Probable: Pending</span>
+                                </div>
+                            </div>
+                            <!-- 3. Confidence Percentage -->
+                            <div class="confidence-box" id="confidence-box">
+                                <span class="conf-label">3. CONFIDENCE PERCENTAGE</span>
+                                <div class="conf-score" id="result-conf-score">N/A</div>
+                                <span class="conf-sub" id="result-model-name">Calibrated 4-Class Ensemble</span>
+                            </div>
+                        </div>
+
+                        <!-- 4. Defect Description -->
+                        <div class="seq-section-box" style="margin-top: 1rem;">
+                            <h4 class="seq-heading"><i class="fa-solid fa-align-left"></i> 4. Defect Description</h4>
+                            <p id="result-defect-desc" class="defect-desc-text" style="max-width:none; margin:0;"></p>
+                        </div>
+                    </div>
+
+                    <!-- Class Probability Breakdown (Trained 4-Class Scores) -->
+                    <div class="panel-box" id="probability-breakdown-box">
+                        <div class="panel-header">
+                            <h4><i class="fa-solid fa-chart-column"></i> Class Probability Distribution</h4>
+                            <span class="badge-pill">Trained 4-Class Output</span>
+                        </div>
+                        <div class="prob-bars-container" id="prob-bars-container"></div>
+                    </div>
+
+                    <!-- Outcome C Guidance Box (Shown ONLY on UNKNOWN / UNCERTAIN) -->
+                    <div class="panel-box" id="unable-instructions-box" style="display: none; border-color: #64748b;">
+                        <div class="panel-header">
+                            <h4><i class="fa-solid fa-circle-info" style="color:#94a3b8;"></i> Recommended Next Steps (Manual Inspection Required)</h4>
+                            <span class="badge-pill">Uncertain / Unsupported Images Never Marked Healthy</span>
+                        </div>
+                        <ul class="advisory-list" id="unable-instructions-list"></ul>
+                    </div>
+
+                    <!-- Outcome B: Visual Uniformity Sound Concrete Notice -->
+                    <div class="panel-box" id="sound-concrete-banner" style="display: none; border-color: #10b981; background: rgba(16,185,129,0.08);">
+                        <div class="panel-header">
+                            <h3 style="color:#34d399;"><i class="fa-solid fa-circle-check"></i> NO VISIBLE CONCRETE DEFECT DETECTED</h3>
+                            <span class="badge-pill" style="background: rgba(16,185,129,0.2); color:#34d399;">Visual Uniformity Screen</span>
+                        </div>
+                        <p id="sound-concrete-desc" style="color:#cbd5e1; margin-bottom:0.75rem;">No visible concrete defect was identified in the submitted image.</p>
+                        <ul class="advisory-list" id="sound-recommendations-list"></ul>
+                        <p style="font-size:0.8rem; color:#94a3b8; margin-top:0.75rem;">
+                            <i class="fa-solid fa-circle-info"></i> <strong>Scope Note:</strong> The 4-class AI model is trained on Crack, Honeycombing, Spalling, and Voids (0 labelled healthy concrete images exist on disk). Healthy surface status uses OpenCV uniformity checks; collect 50+ normal concrete photos to train a dedicated No Defect class.
+                        </p>
+                    </div>
+
+                    <!-- Sequential Expandable Dropdown Advisory Sections 5 to 12 -->
+                    <div id="hardened-advisory-wrapper" style="display: none;">
+                        <div class="seq-accordion-stack">
+                            <!-- 5. Possible Causes -->
+                            <details class="advisory-dropdown" open>
+                                <summary><i class="fa-solid fa-circle-question" style="color:#f59e0b;"></i> 5. Possible Causes</summary>
+                                <div class="dropdown-body"><ul class="advisory-list" id="causes-list"></ul></div>
+                            </details>
+
+                            <!-- 6. Prevention Methods -->
+                            <details class="advisory-dropdown" open>
+                                <summary><i class="fa-solid fa-shield-heart" style="color:#10b981;"></i> 6. Prevention Methods</summary>
+                                <div class="dropdown-body"><ul class="advisory-list" id="prevention-list"></ul></div>
+                            </details>
+
+                            <!-- 7. Corrective Measures -->
+                            <details class="advisory-dropdown" open>
+                                <summary><i class="fa-solid fa-list-check" style="color:#06b6d4;"></i> 7. Corrective Measures</summary>
+                                <div class="dropdown-body"><ul class="advisory-list" id="corrective-measures-list"></ul></div>
+                            </details>
+
+                            <!-- 8. Repair Recommendations -->
+                            <details class="advisory-dropdown" open>
+                                <summary><i class="fa-solid fa-clipboard-check" style="color:#38bdf8;"></i> 8. Repair Recommendations</summary>
+                                <div class="dropdown-body"><ul class="advisory-list" id="recommendations-list"></ul></div>
+                            </details>
+
+                            <!-- 9. Actionable Repair Advisor -->
+                            <details class="advisory-dropdown" open style="border-color: rgba(245,158,11,0.5);">
+                                <summary><i class="fa-solid fa-wrench" style="color:var(--safety-amber);"></i> 9. Actionable Repair Advisor &amp; ACTIONABLE REPAIR RECOMMENDATIONS</summary>
+                                <div class="dropdown-body">
+                                    <div id="serious-engineer-banner" class="alert-banner alert-danger" style="display:none; margin-bottom:1rem;">
+                                        <div class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                                        <div class="alert-content">
+                                            <h4>Structural engineer inspection and approval required before repair.</h4>
+                                            <p>Do not prescribe or execute structural repairs based solely on a visual photograph when serious distress indicators exist.</p>
+                                        </div>
+                                    </div>
+                                    <div class="advisory-cards-grid">
+                                        <div class="advisory-card">
+                                            <h4>Immediate Action</h4>
+                                            <p id="ar-immediate" style="font-size:0.88rem; color:var(--text-sub);"></p>
+                                        </div>
+                                        <div class="advisory-card">
+                                            <h4>Required Inspection</h4>
+                                            <ul class="advisory-list" id="ar-inspection"></ul>
+                                        </div>
+                                        <div class="advisory-card">
+                                            <h4>Recommended Repair Method</h4>
+                                            <p id="ar-method" style="font-size:0.88rem; color:var(--text-sub);"></p>
+                                        </div>
+                                        <div class="advisory-card">
+                                            <h4>Curing &amp; Quality Verification</h4>
+                                            <p id="ar-curing" style="font-size:0.86rem; color:var(--text-sub); margin-bottom:0.5rem;"></p>
+                                            <ul class="advisory-list" id="ar-verification"></ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <!-- 10. Required Materials -->
+                            <details class="advisory-dropdown" open>
+                                <summary><i class="fa-solid fa-cubes" style="color:#a855f7;"></i> 10. Required Materials &amp; Equipment</summary>
+                                <div class="dropdown-body">
+                                    <div class="advisory-cards-grid">
+                                        <div class="advisory-card">
+                                            <h4>Suitable Repair Materials</h4>
+                                            <ul class="advisory-list" id="materials-list"></ul>
+                                        </div>
+                                        <div class="advisory-card">
+                                            <h4>Equipment &amp; Tools Required</h4>
+                                            <ul class="advisory-list" id="equipment-list"></ul>
+                                        </div>
+                                    </div>
+                                    <ul class="advisory-list" id="ar-tools" style="display:none;"></ul>
+                                </div>
+                            </details>
+
+                            <!-- 11. Step-by-Step Repair Procedure -->
+                            <details class="advisory-dropdown" open>
+                                <summary><i class="fa-solid fa-shoe-prints" style="color:#f59e0b;"></i> 11. Step-by-Step Repair Procedure</summary>
+                                <div class="dropdown-body"><ul class="advisory-list" id="ar-steps"></ul></div>
+                            </details>
+
+                            <!-- 12. Safety Precautions -->
+                            <details class="advisory-dropdown" open>
+                                <summary><i class="fa-solid fa-helmet-safety" style="color:#ef4444;"></i> 12. Safety Precautions, Engineer Referral &amp; IS Codes</summary>
+                                <div class="dropdown-body">
+                                    <div class="advisory-cards-grid">
+                                        <div class="advisory-card">
+                                            <h4>Safety Precautions</h4>
+                                            <ul class="advisory-list" id="safety-list"></ul>
+                                        </div>
+                                        <div class="advisory-card">
+                                            <h4>Engineer Inspection Requirements</h4>
+                                            <ul class="advisory-list" id="engineer-req-list"></ul>
+                                        </div>
+                                        <div class="advisory-card">
+                                            <h4>Future Monitoring</h4>
+                                            <ul class="advisory-list" id="monitoring-list"></ul>
+                                        </div>
+                                        <div class="advisory-card">
+                                            <h4>Relevant IS Code References</h4>
+                                            <ul class="advisory-list" id="is-code-list"></ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+
+                    <!-- Optional Visual Explanation & Site Inspection Priority -->
+                    <div class="panel-box" id="visual-expl-note-box" style="display: none;">
+                        <div class="panel-header">
+                            <h4><i class="fa-solid fa-eye"></i> Visual Explanation</h4>
+                            <span class="badge-pill" id="visual-expl-method">Patch-Occlusion Sensitivity</span>
+                        </div>
+                        <p id="visual-expl-disclaimer" style="font-size: 0.85rem; color: var(--text-sub);"></p>
+                    </div>
+
+                    <div class="panel-box" id="inspection-priority-card" style="display: none;">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-flag"></i> Site Inspection Priority Assessment</h3>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="refreshInspectionPriority()">
+                                <i class="fa-solid fa-arrows-rotate"></i> Recalculate from Measurements
+                            </button>
+                        </div>
+                        <div id="priority-banner-box" class="priority-box">
+                            <div class="priority-header-row">
+                                <span class="priority-pill" id="priority-category-badge">Further inspection required</span>
+                                <span id="priority-urgent-flag" class="urgent-warning-badge" style="display:none;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> Structural engineer inspection and approval required before repair.
+                                </span>
+                            </div>
+                            <p id="priority-summary-text" style="margin-top:0.5rem; font-size:0.9rem;"></p>
+                            <ul class="advisory-list" id="priority-observations-list" style="margin-top:0.5rem;"></ul>
+                            <p id="priority-disclaimer-text" style="font-size:0.78rem; color:var(--text-muted); margin-top:0.45rem;"></p>
+                        </div>
+                    </div>
+
+                    <div class="disclaimer-box">
+                        <strong><i class="fa-solid fa-scale-balanced"></i> Engineering Disclaimer:</strong>
+                        {{ disclaimer }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             2. FRESH CONCRETE ASSESSMENT & AI RISK MODULE
+             ================================================================ -->
+        <section id="fresh-section" class="tab-content">
+            <div class="section-header-card">
+                <div>
+                    <span class="sub-badge" style="color: var(--civil-cyan);">SEPARATE FRESH CONCRETE ASSESSMENT MODULE</span>
+                    <h2 style="font-family: var(--font-heading); font-size: 1.55rem;">Fresh Concrete AI Risk Prediction</h2>
+                    <p style="color: var(--text-sub); font-size: 0.9rem; margin-top: 0.25rem;">
+                        Supports Segregation, Bleeding, Plastic Shrinkage Cracking, Plastic Settlement Cracking, Slump Loss, and Premature Setting via image/video cues plus optional site inputs (never mixes with hardened concrete classification).
+                    </p>
+                </div>
+                <div class="mode-pill-info">
+                    <i class="fa-solid fa-flask"></i> {{ fresh_ai_status }}
+                </div>
+            </div>
+
+            <div class="note-box" style="margin-top: 0; margin-bottom: 1.5rem; border-color: rgba(56,189,248,0.4);">
+                <i class="fa-solid fa-circle-info"></i>
+                <div>
+                    <strong>Experimental Fresh Concrete Screening Active:</strong> Uses measurable OpenCV surface analysis (aggregate separation, paste uniformity, bleed sheen, air pockets, smoothed directional fracture lines) combined with optional site inputs for <strong>Slump Loss</strong> &amp; <strong>Premature Setting</strong> (which cannot be confirmed from a photo alone).
+                </div>
+            </div>
+
+            <div class="single-col-workspace">
+                <!-- Input Card -->
+                <div>
+                    <div class="panel-box">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-camera"></i> Fresh Concrete Image / Video Input</h3>
+                            <span class="badge-pill">JPG, PNG, MP4, MOV, AVI</span>
+                        </div>
+
+                        <div class="upload-dropzone" id="fresh-drop-zone" onclick="document.getElementById('fresh-image-input').click()">
+                            <input type="file" id="fresh-image-input" accept="image/jpeg,image/png,image/jpg" style="display:none;">
+                            <div class="dropzone-content">
+                                <i class="fa-solid fa-cloud-arrow-up drop-icon" style="color: var(--civil-cyan);"></i>
+                                <h4>Upload Image</h4>
+                                <p>Select or drag a photograph of fresh concrete right after pouring / vibration</p>
+                                <button type="button" class="btn btn-sm btn-outline" onclick="event.stopPropagation(); document.getElementById('fresh-image-input').click()">
+                                    <i class="fa-solid fa-folder-open"></i> Choose Image
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="action-bar">
+                            <button type="button" class="btn btn-secondary flex-1" onclick="openCameraModal('fresh')">
+                                <i class="fa-solid fa-video"></i> Live Camera
+                            </button>
+                            <label class="btn btn-secondary flex-1 mobile-capture-label" for="fresh-mobile-cam" style="margin-bottom:0; cursor:pointer;">
+                                <i class="fa-solid fa-camera"></i> Capture Image
+                                <input type="file" id="fresh-mobile-cam" accept="image/*" capture="environment" style="display:none;">
+                            </label>
+                            <label class="btn btn-secondary flex-1 mobile-capture-label" for="fresh-video-input" style="margin-bottom:0; cursor:pointer;">
+                                <i class="fa-solid fa-film"></i> Upload Video
+                                <input type="file" id="fresh-video-input" accept="video/mp4,video/quicktime,video/x-msvideo,.mp4,.mov,.avi" style="display:none;">
+                            </label>
+                            <button type="button" class="btn btn-danger" onclick="resetFreshForm()">
+                                <i class="fa-solid fa-rotate-left"></i> Clear
+                            </button>
+                        </div>
+
+                        <div id="fresh-video-frames-wrap" style="display:none; margin-top:0.85rem; padding:0.75rem; border:1px solid var(--border-subtle); border-radius:8px;">
+                            <div style="font-size:0.8rem; color:var(--civil-cyan); margin-bottom:0.45rem; font-weight:600;">Extracted Video Frames (Select frame to analyse)</div>
+                            <div id="fresh-video-frames-grid" style="display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
+                        </div>
+
+                        <details class="measurements-box" style="margin-top:0.9rem;">
+                            <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--civil-cyan);">
+                                <i class="fa-solid fa-sliders"></i> Optional Site Conditions &amp; Slump / Timing (Not Mandatory)
+                            </summary>
+                            <div class="measure-grid" style="margin-top:0.65rem;">
+                                <div class="form-group">
+                                    <label for="f_coarse_sep">Coarse Aggregate Separation?</label>
+                                    <select id="f_coarse_sep" class="form-control form-control-sm">
+                                        <option value="Not sure">Not sure</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="f_bleeding">Surface Bleed Water Pooling?</label>
+                                    <select id="f_bleeding" class="form-control form-control-sm">
+                                        <option value="Not sure">Not sure</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="f_rebar_cracks">Cracks Over Rebar / Depth Step?</label>
+                                    <select id="f_rebar_cracks" class="form-control form-control-sm">
+                                        <option value="Not sure">Not sure</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="f_stiffening">Rapid Stiffening / Premature Set?</label>
+                                    <select id="f_stiffening" class="form-control form-control-sm">
+                                        <option value="Not sure">Not sure</option>
+                                        <option value="Yes">Yes</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="f_slump_init">Initial Slump (mm)</label>
+                                    <input type="number" id="f_slump_init" min="0" class="form-control form-control-sm" placeholder="e.g. 120">
+                                </div>
+                                <div class="form-group">
+                                    <label for="f_slump_curr">Current Slump (mm)</label>
+                                    <input type="number" id="f_slump_curr" min="0" class="form-control form-control-sm" placeholder="e.g. 65">
+                                </div>
+                                <div class="form-group">
+                                    <label for="f_elapsed_min">Time Since Mixing (min)</label>
+                                    <input type="number" id="f_elapsed_min" min="0" class="form-control form-control-sm" placeholder="e.g. 75">
+                                </div>
+                                <div class="form-group">
+                                    <label for="f_temp_c">Concrete Temp (°C)</label>
+                                    <input type="number" id="f_temp_c" class="form-control form-control-sm" placeholder="e.g. 34">
+                                </div>
+                            </div>
+                        </details>
+
+                        <button type="button" class="btn btn-primary btn-block btn-lg" id="fresh-analyse-btn" onclick="runFreshRiskAnalysis()" disabled style="margin-top: 1rem;">
+                            <i class="fa-solid fa-microscope"></i> Analyse Concrete
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Image Preview & Results Directly Below -->
+                <div>
+                    <div class="panel-box preview-box">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-image"></i> Image Preview</h3>
+                            <div class="view-toggles" id="fresh-view-toggles" style="display:none;">
+                                <button type="button" class="toggle-btn active" id="fresh-btn-orig" onclick="toggleFreshView('original')">Original Photo</button>
+                                <button type="button" class="toggle-btn" id="fresh-btn-overlay" onclick="toggleFreshView('overlay')">Surface Cue Map</button>
+                            </div>
+                        </div>
+
+                        <div class="image-viewport-container">
+                            <div class="placeholder-viewport" id="fresh-placeholder">
+                                <i class="fa-solid fa-droplet placeholder-icon" style="color: var(--civil-cyan);"></i>
+                                <p>Upload or capture a fresh concrete photo, then click <strong>Analyse Concrete</strong></p>
+                            </div>
+                            <img id="fresh-selected-preview" class="preview-img" style="display:none;" alt="Fresh Concrete Preview">
+                            <img id="fresh-cue-overlay" class="preview-img" style="display:none;" alt="Fresh Concrete Surface Cue Overlay">
+
+                            <div class="loading-overlay" id="fresh-loading-overlay" style="display:none;">
+                                <div class="spinner"></div>
+                                <h4>Analysing Fresh Concrete Characteristics...</h4>
+                                <p>Measuring aggregate distribution, paste uniformity, bleed sheen, air pockets, and crack cues...</p>
+                            </div>
+                        </div>
+
+                        <div class="cv-metrics-bar" id="fresh-cv-bar" style="display:none;">
+                            <div class="cv-metric-item"><span class="cv-metric-title">Water Sheen:</span><span class="cv-metric-val" id="fval-water">-</span></div>
+                            <div class="cv-metric-item"><span class="cv-metric-title">Paste Std:</span><span class="cv-metric-val" id="fval-paste">-</span></div>
+                            <div class="cv-metric-item"><span class="cv-metric-title">Air Pockets:</span><span class="cv-metric-val" id="fval-pores">-</span></div>
+                            <div class="cv-metric-item"><span class="cv-metric-title">Edge Density:</span><span class="cv-metric-val" id="fval-edges">-</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Rejection Alert if blurry / non-concrete -->
+                    <div class="alert-banner alert-uncertain-grey" id="fresh-rejection-banner" style="display:none;">
+                        <div class="alert-icon"><i class="fa-solid fa-circle-question"></i></div>
+                        <div class="alert-content">
+                            <h4 id="fresh-rej-title">Unable to analyse fresh concrete image.</h4>
+                            <p id="fresh-rej-reason"></p>
+                        </div>
+                    </div>
+
+                    <!-- Automatic 11-Section Result Dashboard -->
+                    <div id="fresh-results-panel" class="panel-box" style="display:none; border-color: var(--civil-cyan);">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-clipboard-check"></i> Fresh Concrete AI Risk Prediction Report</h3>
+                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-sm btn-outline" onclick="saveCurrentFreshToHistory()">
+                                    <i class="fa-solid fa-bookmark"></i> Save History
+                                </button>
+                                <button type="button" class="btn btn-sm btn-primary" onclick="sendFreshToReport()">
+                                    <i class="fa-solid fa-file-pdf"></i> Download Report
+                                </button>
+                            </div>
+                        </div>
+                        <div id="fresh-results-body"></div>
+                        <div class="disclaimer-box">
+                            <strong><i class="fa-solid fa-scale-balanced"></i> Engineering Disclaimer:</strong> {{ disclaimer }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             3. PREVENTION AND REPAIR GUIDE SECTION
+             ================================================================ -->
+        <section id="advisory-section" class="tab-content">
+            <div class="section-header-card">
+                <div>
+                    <span class="sub-badge">STRUCTURED CIVIL ENGINEERING DATABASE</span>
+                    <h2 style="font-family: var(--font-heading); font-size: 1.55rem;">Prevention and Repair Guide</h2>
+                    <p style="color: var(--text-sub); font-size: 0.9rem; margin-top: 0.25rem;">
+                        Defect-specific causes, prevention methods, recommendations, repair materials, and step-by-step repair procedures.
+                    </p>
+                </div>
+            </div>
+
+            <div class="kb-filter-tabs">
+                <button class="kb-tab-btn active" onclick="filterKnowledgeBase('hardened', this)">Hardened Concrete Defects</button>
+                <button class="kb-tab-btn" onclick="filterKnowledgeBase('fresh', this)">Fresh Concrete Defects</button>
+                <button class="kb-tab-btn" onclick="filterKnowledgeBase('all', this)">Show All</button>
+            </div>
+
+            <div class="kb-cards-container" id="kb-cards-container"></div>
+        </section>
+
+        <!-- ================================================================
+             4. DETECTION HISTORY SECTION
+             ================================================================ -->
+        <section id="history-section" class="tab-content">
+            <div class="section-header-card">
+                <div>
+                    <span class="sub-badge">SITE LOGBOOK</span>
+                    <h2 style="font-family: var(--font-heading); font-size: 1.55rem;">Detection History</h2>
+                    <p style="color: var(--text-sub); font-size: 0.9rem; margin-top: 0.25rem;">
+                        Search past concrete inspections, inspect thumbnails, download PDF reports, or delete individual entries.
+                    </p>
+                </div>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                    <input type="text" id="history-search-input" class="form-control form-control-sm" style="width:240px;" placeholder="Search ID, defect, project, member..." oninput="loadAssessmentHistory()">
+                    <button type="button" class="btn btn-danger btn-sm" onclick="clearAssessmentHistory()">
+                        <i class="fa-solid fa-trash"></i> Clear All
+                    </button>
+                </div>
+            </div>
+
+            <div id="history-list" class="history-list">
+                <p style="color: var(--text-muted);">No detections saved yet. Run an inspection and click "Save History".</p>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             5. INSPECTION REPORTS (PDF GENERATOR) SECTION
+             ================================================================ -->
+        <section id="report-section" class="tab-content">
+            <div class="section-header-card">
+                <div>
+                    <span class="sub-badge">PDF DOCUMENTATION</span>
+                    <h2 style="font-family: var(--font-heading); font-size: 1.55rem;">Inspection Reports</h2>
+                    <p style="color: var(--text-sub); font-size: 0.9rem; margin-top: 0.25rem;">
+                        Generates an engineering PDF with Inspection ID, structural member, defect, confidence, prevention, actionable procedure, safety, and monitoring.
+                    </p>
+                </div>
+            </div>
+
+            <div class="panel-box">
+                <form id="pdf-report-form">
+                    <div class="report-grid">
+                        <div class="form-group">
+                            <label for="rep_project">Project Title</label>
+                            <input type="text" id="rep_project" class="form-control" value="Site Concrete Inspection" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_id">Inspection ID</label>
+                            <input type="text" id="rep_id" class="form-control" placeholder="INSP-YYYYMMDD-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_date">Inspection Date</label>
+                            <input type="text" id="rep_date" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_concrete_type">Concrete Type</label>
+                            <select id="rep_concrete_type" class="form-control">
+                                <option value="Hardened Concrete">Hardened Concrete</option>
+                                <option value="Fresh Concrete">Fresh Concrete</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_member_type">Structural Member Type</label>
+                            <input type="text" id="rep_member_type" class="form-control" placeholder="e.g., Slab, Beam, Column, Wall">
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_defect">Detected / Suspected Defect</label>
+                            <input type="text" id="rep_defect" class="form-control" placeholder="e.g., Crack, Honeycombing, Spalling, Voids">
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_confidence">Model Confidence</label>
+                            <input type="text" id="rep_confidence" class="form-control" placeholder="e.g., 73.1% or Verified Sound">
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_priority">Inspection Priority</label>
+                            <input type="text" id="rep_priority" class="form-control" placeholder="e.g., High inspection priority">
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_method">Assessment Method</label>
+                            <input type="text" id="rep_method" class="form-control" value="Calibrated Computer Vision Ensemble (Hardened Concrete)">
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_status">Status</label>
+                            <input type="text" id="rep_status" class="form-control" placeholder="e.g., DEFECT DETECTED – REVIEW REQUIRED">
+                        </div>
+                    </div>
+
+                    <div id="rep-image-preview-wrap" style="display:none; margin: 0.75rem 0 1.25rem 0;">
+                        <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.4rem;">UPLOADED IMAGE / SELECTED VIDEO FRAME</label>
+                        <img id="rep-image-preview" style="max-width:340px; max-height:220px; border-radius:8px; border:1px solid var(--border-subtle);" alt="Report Attachment">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rep_desc">Defect Description</label>
+                        <input type="text" id="rep_desc" class="form-control">
+                    </div>
+
+                    <div class="report-grid">
+                        <div class="form-group">
+                            <label for="rep_observations">Site Observations &amp; Measurements (one per line)</label>
+                            <textarea id="rep_observations" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_causes">Possible Causes (one per line)</label>
+                            <textarea id="rep_causes" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_prevention">Prevention Methods (one per line)</label>
+                            <textarea id="rep_prevention" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_recommendations">General Recommendations (one per line)</label>
+                            <textarea id="rep_recommendations" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_corrective">Actionable Repair Procedure (one per line)</label>
+                            <textarea id="rep_corrective" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_materials">Suitable Repair Materials (one per line)</label>
+                            <textarea id="rep_materials" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_safety">Safety Precautions (one per line)</label>
+                            <textarea id="rep_safety" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="rep_monitoring">Future Monitoring (one per line)</label>
+                            <textarea id="rep_monitoring" class="form-control"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rep_limitations">Inspection Limitations</label>
+                        <textarea id="rep_limitations" class="form-control" style="min-height: 60px;">This AI-assisted screening evaluates visible surface geometry only and cannot determine hidden subsurface voids, rebar section loss, or structural load capacity without physical site testing.</textarea>
+                    </div>
+
+                    <div class="disclaimer-box" style="margin-bottom: 1.25rem;">
+                        <strong>Engineer Approval Disclaimer:</strong> This AI-assisted assessment is based on visible surface conditions. Final acceptance, structural safety assessment and repair approval must be carried out by a qualified engineer.
+                    </div>
+
+                    <button type="button" class="btn btn-primary btn-lg" onclick="downloadPdfReport()">
+                        <i class="fa-solid fa-file-arrow-down"></i> Download Inspection Report
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             6. ABOUT PROJECT SECTION
+             ================================================================ -->
+        <section id="about-section" class="tab-content">
+            <div class="section-header-card">
+                <div>
+                    <span class="sub-badge">PROJECT ARCHITECTURE &amp; SCOPE</span>
+                    <h2 style="font-family: var(--font-heading); font-size: 1.55rem;">About Project</h2>
+                    <p style="color: var(--text-sub); font-size: 0.9rem; margin-top: 0.25rem;">
+                        AI ENABLED CONCRETE DEFECT DETECTION AND REPAIR ADVISOR APP — Final-Year Civil Engineering &amp; Computer Vision System.
+                    </p>
+                </div>
+            </div>
+
+            <div class="advisory-cards-grid">
+                <div class="advisory-card">
+                    <h4><i class="fa-solid fa-microchip" style="color: var(--safety-amber);"></i> Hardened Concrete AI Pipeline</h4>
+                    <ul class="advisory-list">
+                        <li><strong>Supported Classes:</strong> Crack, Honeycombing, Spalling, and Voids (4 supervised classes).</li>
+                        <li><strong>Backbone &amp; Features:</strong> 7-crop rotation-invariant MobileNetV3-Small ONNX embeddings combined with V3 concrete morphology.</li>
+                        <li><strong>Safety Screening:</strong> Rejects blurry/dark/non-concrete photos and screens unsupported conditions (such as Efflorescence/Segregation) rather than forcing false diagnoses.</li>
+                        <li><strong>Scope Note:</strong> Original dataset has 0 labelled healthy concrete photos; surface uniformity screening requires collecting 50+ normal concrete photos to train a supervised No Defect class.</li>
+                    </ul>
+                </div>
+                <div class="advisory-card">
+                    <h4><i class="fa-solid fa-droplet" style="color: var(--civil-cyan);"></i> Fresh Concrete Module</h4>
+                    <ul class="advisory-list">
+                        <li>Kept completely separate from Hardened Concrete classification.</li>
+                        <li>Evaluates Segregation, Bleeding, Plastic Shrinkage Cracking, Plastic Settlement Cracking, Slump Loss, and Premature Setting.</li>
+                        <li>Combines OpenCV visual cue extraction (and MP4/MOV/AVI video frame sampling) with optional slump, temperature, and elapsed time inputs.</li>
+                    </ul>
+                </div>
+                <div class="advisory-card" style="grid-column: 1 / -1;">
+                    <h4><i class="fa-solid fa-scale-balanced" style="color: #10b981;"></i> Civil Engineering Advisory &amp; Disclaimer</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-sub);">{{ disclaimer }}</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Shared Live Camera Modal -->
+    <div class="modal-backdrop" id="camera-modal" style="display: none;">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h4><i class="fa-solid fa-camera"></i> Live Camera Capture</h4>
+                <button type="button" class="btn-close" onclick="closeCameraModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="camera-stream-wrap">
+                    <video id="camera-video" autoplay playsinline></video>
+                    <canvas id="camera-canvas" style="display: none;"></canvas>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeCameraModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="captureCameraSnapshot()">
+                    <i class="fa-solid fa-circle-dot"></i> Capture Snapshot
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Concrete Advisor" height="30">
+                <span>AI ENABLED CONCRETE DEFECT DETECTION AND REPAIR ADVISOR APP</span>
+            </div>
+            <div class="footer-copy">{{ disclaimer }}</div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}?v={{ asset_version }}"></script>
+</body>
+</html>

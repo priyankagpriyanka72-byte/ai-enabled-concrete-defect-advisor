@@ -1,0 +1,449 @@
+{
+  "disclaimer": "This AI-assisted assessment is based on visible surface conditions. Final acceptance, structural safety assessment and repair approval must be carried out by a qualified engineer.",
+  "unable_to_identify": {
+    "message": "Unable to identify the defect confidently. Please upload a clearer image.",
+    "instructions": [
+      "Capture a clearer image.",
+      "Maintain sufficient lighting.",
+      "Move closer to the affected area.",
+      "Keep the concrete surface visible.",
+      "Upload another image.",
+      "Request manual inspection if uncertainty continues."
+    ]
+  },
+  "no_defect": {
+    "defect_name": "No Defect",
+    "headline": "No visible concrete defect detected.",
+    "description": "No visible defect detected.",
+    "recommendations": [
+      "Continue routine inspection.",
+      "Maintain proper concrete curing.",
+      "Monitor the concrete surface periodically.",
+      "Maintain suitable protective measures.",
+      "Reinspect if cracks or deterioration appear."
+    ],
+    "safety_note": "A single surface photograph does not confirm internal concrete quality or guarantee whole-structure safety."
+  },
+  "defects": {
+    "Crack": {
+      "defect_name": "Crack",
+      "category": "Structural & Serviceability Fracture",
+      "badge_color": "#f97316",
+      "description": "A crack is a visible separation or fracture in the concrete surface.",
+      "possible_causes": [
+        "Shrinkage (plastic shrinkage and drying shrinkage).",
+        "Temperature variation (thermal expansion and contraction).",
+        "Loading (excessive service loads or premature loading).",
+        "Poor curing.",
+        "Structural movement (differential settlement or support deflection).",
+        "Reinforcement corrosion."
+      ],
+      "prevention_methods": [
+        "Proper curing to control early moisture loss.",
+        "Suitable mix design with an appropriate water-cement ratio.",
+        "Appropriate reinforcement detailing.",
+        "Control joints where required (movement and construction joints).",
+        "Proper construction practices and avoidance of premature loading."
+      ],
+      "recommendations": [
+        "Inspect crack width, depth, length, and pattern before specifying repair.",
+        "Check whether the crack is active (moving) or inactive (dormant).",
+        "Identify the underlying cause (shrinkage, thermal movement, loading, settlement, or corrosion) before selecting a repair method.",
+        "Refer structural, wide, leaking, or active cracks to a qualified civil/structural engineer.",
+        "Do not recommend or apply a single repair method for every crack."
+      ],
+      "corrective_measures": [
+        "Document crack trace width, depth, and boundary on structural drawings before applying sealants.",
+        "Eliminate moisture entry, sustained overload, or thermal restraint causing crack propagation.",
+        "Use low-viscosity epoxy injection ONLY on verified dormant cracks and flexible elastomeric sealing ONLY on active/moving cracks.",
+        "Request structural engineer evaluation immediately if diagonal shear cracking or corrosion spalling accompanies the crack."
+      ],
+      "immediate_action": "Document crack location and pattern, verify whether cracking threatens overhead concrete stability or water tightness, and avoid sealing cracks blindly without checking crack movement.",
+      "required_inspection": [
+        "Measure crack width using a crack comparator card and record total trace length.",
+        "Install crack monitor tell-tales or gauges to distinguish dormant cracks from active moving cracks.",
+        "Inspect for rust staining, moisture seepage, spalling edges, or structural deflection."
+      ],
+      "recommended_repair_method": "Select crack repair method based strictly on inspection findings: cementitious routing/filling for non-structural surface fissures, low-viscosity epoxy injection ONLY for verified dormant structural cracks, or flexible elastomeric polyurethane sealing for active/moving/leaking cracks.",
+      "repair_materials": [
+        "Cementitious repair mortar.",
+        "Epoxy injection resin for suitable dormant cracks.",
+        "Flexible polyurethane sealant for suitable moving or leaking cracks.",
+        "Approved crack sealing compounds."
+      ],
+      "required_tools": [
+        "Crack width comparator gauge & tell-tale crack monitor",
+        "V-grooving diamond grinder, wire brush, oil-free air blower",
+        "Injection ports & pressure gun (where injection is approved), trowel/caulking gun"
+      ],
+      "actionable_repair_procedure": [
+        "1. Inspect and document the crack.",
+        "2. Measure its width, length and location.",
+        "3. Determine whether it is active or inactive.",
+        "4. Identify the underlying cause.",
+        "5. Obtain engineering approval where structural damage is suspected.",
+        "6. Prepare and clean the surface according to the selected repair system.",
+        "7. Select an appropriate repair material.",
+        "8. Apply the approved repair system according to its technical specifications.",
+        "9. Allow the repair to cure as required.",
+        "10. Monitor the repaired crack for reopening."
+      ],
+      "safety_precautions": [
+        "Wear safety goggles, dust mask/respirator, protective gloves, and safety boots during grinding and injection.",
+        "Do not drill injection ports or chip concrete in load-bearing members without verifying propping/engineering clearance."
+      ],
+      "curing_requirements": "Protect cementitious repairs under damp burlap/curing compound as specified by the manufacturer; keep resin/sealant applications dry and dust-free during cure.",
+      "quality_verification": [
+        "Confirm crack activity (dormant vs active) prior to choosing rigid epoxy vs flexible sealant.",
+        "Verify surface adhesion and, for critical structural cracks, ultrasonic pulse velocity (UPV) or core check."
+      ],
+      "future_monitoring": [
+        "Re-inspect crack trace and tell-tale monitors after 30, 90, and 180 days or after heavy rain/thermal swings.",
+        "Record any crack widening, moisture weeping, or rust staining immediately."
+      ],
+      "is_code_references": [
+        "IS 456:2000 — Plain and Reinforced Concrete (Curing, exposure, joint & durability design)",
+        "IS 10262:2019 — Concrete Mix Proportioning Guidelines",
+        "IS 13311 (Part 1) — Non-Destructive Testing: Ultrasonic Pulse Velocity (crack depth checks)",
+        "ACI 546R / CPWD Repair Guidelines — Dormant vs active crack repair selection"
+      ]
+    },
+    "Honeycombing": {
+      "defect_name": "Honeycombing",
+      "category": "Compaction & Consolidation Void Pocket",
+      "badge_color": "#ea580c",
+      "description": "Honeycombing is a concrete defect characterized by exposed aggregates and interconnected cavities caused by inadequate filling or compaction.",
+      "possible_causes": [
+        "Poor compaction.",
+        "Inadequate vibration.",
+        "Improper concrete placement.",
+        "Congested reinforcement.",
+        "Poor aggregate grading.",
+        "Leakage of cement slurry through formwork.",
+        "Insufficient workability."
+      ],
+      "prevention_methods": [
+        "Ensure adequate concrete workability.",
+        "Provide proper vibration.",
+        "Use suitable aggregate grading.",
+        "Maintain leak-proof formwork.",
+        "Ensure adequate reinforcement spacing.",
+        "Avoid improper concrete placement.",
+        "Follow approved mix proportions."
+      ],
+      "recommendations": [
+        "Inspect the depth and extent of honeycombing.",
+        "Check whether reinforcement is exposed.",
+        "Identify loose or unsound concrete.",
+        "Determine whether the defect affects structural performance.",
+        "Select a suitable repair method based on inspection."
+      ],
+      "corrective_measures": [
+        "Chip away all unbonded, stony, porous aggregate pockets back to solid dense concrete without cosmetic plastering.",
+        "Clean steel bars if exposed and verify adequate cover clearance before patching.",
+        "Restore shallow cavities with polymer-modified non-shrink repair mortar and cast deep structural honeycombs with formwork + non-shrink micro-concrete.",
+        "Adjust vibration timing and workability verification for subsequent pours."
+      ],
+      "immediate_action": "Mark the honeycombed perimeter, avoid plastering over open stony pockets cosmetically, and prohibit structural loading until depth and rebar exposure are checked.",
+      "required_inspection": [
+        "Probe void depth across the pocket and check if steel reinforcement bars are visible.",
+        "Sound adjacent concrete with a light hammer to locate hidden subsurface honeycombing.",
+        "Arrange non-destructive UPV testing if deep core voids are suspected in beams or columns."
+      ],
+      "recommended_repair_method": "Break out loose unbonded aggregate to sound parent concrete; patch shallow pockets using polymer-modified non-shrink repair mortar, or cast deep cavities with formwork using free-flowing non-shrink micro-concrete.",
+      "repair_materials": [
+        "Polymer-modified repair mortar.",
+        "Cementitious non-shrink grout where suitable.",
+        "Approved micro-concrete.",
+        "Compatible bonding agents.",
+        "Reinforcement protection systems where required."
+      ],
+      "required_tools": [
+        "Depth gauge, inspection hammer, light chipping chisel/rotary hammer",
+        "Wire brush, oil-free compressed air / clean water washer",
+        "Mixer, shuttering boards (for micro-concrete pours), floats and curing sheets"
+      ],
+      "actionable_repair_procedure": [
+        "1. Inspect the affected concrete area.",
+        "2. Determine the extent and depth of honeycombing.",
+        "3. Check for exposed reinforcement.",
+        "4. Obtain engineering approval for deep or extensive defects.",
+        "5. Remove unsound concrete using an approved method.",
+        "6. Clean the prepared surface.",
+        "7. Treat exposed reinforcement if required under the approved repair specification.",
+        "8. Apply a bonding system if specified.",
+        "9. Fill the prepared area using suitable repair mortar or approved micro-concrete.",
+        "10. Ensure proper curing.",
+        "11. Inspect the repaired surface.",
+        "12. Record the repair in the inspection report."
+      ],
+      "safety_precautions": [
+        "Wear eye protection, hearing protection, N95/P2 dust mask, and gloves during concrete breakout.",
+        "Obtain structural propping approval before removing extensive cover in columns or heavily loaded beams."
+      ],
+      "curing_requirements": "Maintain continuous moist curing (wet hessian/polythene or curing membrane) as specified for the mortar or micro-concrete product.",
+      "quality_verification": [
+        "Confirm sound ringing hammer response and full cover restoration with zero feather-edging.",
+        "Verify grout/micro-concrete consolidation with zero shrinkage separation at the perimeter."
+      ],
+      "future_monitoring": [
+        "Inspect perimeter bond line after initial curing and during seasonal moisture cycles.",
+        "Log cavity location in maintenance records for periodic structural checks."
+      ],
+      "is_code_references": [
+        "IS 456:2000 — Plain and Reinforced Concrete (Placing, compacting, reinforcement spacing & cover)",
+        "IS 10262:2019 — Concrete Mix Proportioning Guidelines",
+        "IS 13311 (Part 1 & Part 2) — Non-Destructive Testing (UPV & Rebound Hammer)",
+        "ACI 546R / CPWD Repair Guidelines — Pocket breakout, bonding & micro-concrete recasting"
+      ]
+    },
+    "Spalling": {
+      "defect_name": "Spalling",
+      "category": "Cover Delamination & Durability Distress",
+      "badge_color": "#dc2626",
+      "description": "Spalling is the breaking, flaking or detachment of concrete from the surface, sometimes exposing reinforcement.",
+      "possible_causes": [
+        "Reinforcement corrosion.",
+        "Moisture penetration.",
+        "Insufficient concrete cover.",
+        "Chemical deterioration.",
+        "Impact damage.",
+        "Thermal damage.",
+        "Poor concrete quality."
+      ],
+      "prevention_methods": [
+        "Maintain adequate concrete cover.",
+        "Use durable concrete mixes.",
+        "Ensure proper curing.",
+        "Provide suitable waterproofing.",
+        "Prevent water penetration.",
+        "Maintain reinforcement protection.",
+        "Conduct regular inspections."
+      ],
+      "recommendations": [
+        "Inspect the affected area.",
+        "Check for exposed reinforcement.",
+        "Assess corrosion and concrete deterioration.",
+        "Identify the source of moisture.",
+        "Restrict access below loose or falling concrete where necessary.",
+        "Obtain structural inspection for extensive damage."
+      ],
+      "corrective_measures": [
+        "Remove delaminated cover and square-cut repair boundaries to eliminate feathered edges.",
+        "Clean rusted reinforcement completely and apply approved anti-corrosion bar primer before patching.",
+        "Stop active roof, plumbing, or rainwater ingress feeding rebar corrosion before reinstating concrete cover.",
+        "Reconstruct spalled concrete profile with structural polymer-modified or fibre-reinforced repair mortar and damp cure."
+      ],
+      "immediate_action": "Barricade any overhead soffit or facade zone at risk of falling cover concrete, inspect for corroded steel rebar, and locate active moisture/leakage sources.",
+      "required_inspection": [
+        "Tap surrounding concrete to map hollow delaminated boundaries beyond visible spalls.",
+        "Inspect exposed reinforcement corrosion level and estimate remaining bar cross-section.",
+        "Check waterproofing membranes, wet areas, concrete cover depth, and drainage leaks."
+      ],
+      "recommended_repair_method": "Saw-cut square repair borders, remove delaminated cover behind corroded bars where specified, clean and prime reinforcement with anti-corrosion coating, apply bonding primer, and reinstate cover with structural polymer-modified or fibre-reinforced repair mortar.",
+      "repair_materials": [
+        "Polymer-modified repair mortar.",
+        "Fibre-reinforced repair mortar.",
+        "Reinforcement corrosion protection coating.",
+        "Approved bonding agents.",
+        "Protective surface coatings."
+      ],
+      "required_tools": [
+        "Diamond concrete saw for square perimeter cuts, light breaker/chisel",
+        "Mechanical wire brush / abrasive cleaner for rebar rust removal",
+        "Brush/roller for anti-corrosion & bonding primers, finishing trowels"
+      ],
+      "actionable_repair_procedure": [
+        "1. Identify and document the damaged area.",
+        "2. Check for loose concrete and exposed steel.",
+        "3. Arrange an engineering assessment if the damage is extensive.",
+        "4. Identify and address the underlying deterioration mechanism.",
+        "5. Remove unsound concrete under an approved repair procedure.",
+        "6. Clean the prepared surface.",
+        "7. Assess reinforcement condition.",
+        "8. Apply approved reinforcement protection where specified.",
+        "9. Apply a suitable bonding system if required.",
+        "10. Restore the concrete profile using approved repair mortar.",
+        "11. Cure the repaired area.",
+        "12. Apply protective treatment where appropriate.",
+        "13. Monitor for recurring deterioration."
+      ],
+      "safety_precautions": [
+        "Immediately restrict pedestrian/worker access beneath loose overhead concrete.",
+        "Wear impact goggles, dust respirator, gloves, and hard hat during delamination removal; ensure shoring if rebar is heavily corroded."
+      ],
+      "curing_requirements": "Wet cure restored polymer-modified/fibre-reinforced mortar thoroughly before applying protective anti-carbonation or waterproof coatings.",
+      "quality_verification": [
+        "Verify rebar clean metallic finish and 360-degree anti-corrosion primer coverage before patching.",
+        "Perform hammer tapping and visual boundary inspection after cure to confirm zero hollow voids."
+      ],
+      "future_monitoring": [
+        "Inspect moisture source repairs and protective surface coatings every 6 months.",
+        "Monitor adjacent cover concrete for rust bleeding or incipient cracking."
+      ],
+      "is_code_references": [
+        "IS 456:2000 — Plain and Reinforced Concrete (Nominal cover, exposure durability & curing)",
+        "IS 10262:2019 — Concrete Mix Proportioning Guidelines",
+        "IS 13311 (Part 1 & Part 2) — Non-Destructive Testing (UPV & Rebound Hammer)",
+        "ACI 546R / CPWD Repair Guidelines — Delaminated cover removal & rebar corrosion restoration"
+      ]
+    },
+    "Void": {
+      "defect_name": "Voids",
+      "category": "Surface / Entrapped Cavity Defect",
+      "badge_color": "#7c3aed",
+      "description": "Voids are unintended cavities or empty spaces within or on the surface of concrete.",
+      "possible_causes": [
+        "Entrapped air.",
+        "Inadequate compaction.",
+        "Improper placement.",
+        "Poor concrete workability.",
+        "Segregation.",
+        "Congested reinforcement."
+      ],
+      "prevention_methods": [
+        "Ensure suitable concrete workability.",
+        "Provide proper compaction.",
+        "Avoid excessive free fall during placement.",
+        "Use appropriate placing equipment.",
+        "Maintain proper mix proportions.",
+        "Prevent segregation."
+      ],
+      "recommendations": [
+        "Inspect the visible cavity.",
+        "Determine its depth and extent.",
+        "Check whether internal voids are suspected.",
+        "Arrange suitable non-destructive testing when necessary.",
+        "Obtain engineering approval for significant internal voids."
+      ],
+      "corrective_measures": [
+        "Confirm cavities are unintentional trapped-air voids rather than intentional tie holes or service sleeves.",
+        "Scrub free of dust and release oil, pre-wet to SSD condition, and compact-fill shallow bug holes with fairing/repair mortar.",
+        "Arrange ultrasonic pulse velocity (UPV) / sounding checks if hidden internal voids are suspected.",
+        "Use engineered non-shrink pressure grouting or micro-concrete only under structural specification."
+      ],
+      "immediate_action": "Verify whether the cavity is an unintended concrete void rather than an intentional form-tie or service opening, then measure opening width and depth.",
+      "required_inspection": [
+        "Measure cavity diameter, depth, and distribution density across the member.",
+        "Check whether steel reinforcement cover is compromised inside the cavity.",
+        "Conduct hammer sounding or UPV testing if deep hidden internal voids are suspected."
+      ],
+      "recommended_repair_method": "Clean cavities thoroughly of dust and formwork oil, pre-wet to Saturated Surface Dry (SSD) condition, and fill surface cavities with cementitious or polymer-modified repair mortar; use engineered non-shrink/injection grout or micro-concrete only for deep verified internal voids.",
+      "repair_materials": [
+        "Cementitious repair mortar.",
+        "Non-shrink grout.",
+        "Approved injection grout.",
+        "Suitable micro-concrete."
+      ],
+      "required_tools": [
+        "Depth probe, stiff wire brush, clean water spray bottle",
+        "Pointing trowel, rubber float, putty knife for fairing/filling",
+        "Curing polythene / damp hessian cloth"
+      ],
+      "actionable_repair_procedure": [
+        "1. Inspect the visible void.",
+        "2. Measure its approximate dimensions.",
+        "3. Determine whether it is superficial or potentially internal.",
+        "4. Obtain engineering assessment where required.",
+        "5. Select an approved repair method.",
+        "6. Prepare and clean the affected area.",
+        "7. Fill accessible surface cavities using suitable repair material.",
+        "8. Use specialist grouting only when specified by an engineer.",
+        "9. Cure the repair material as required.",
+        "10. Verify the repair and monitor the area."
+      ],
+      "safety_precautions": [
+        "Wear protective eyewear, gloves, and dust mask when brushing out formwork release residue and applying alkaline cementitious grout.",
+        "Follow safe pressure limits and PPE guidelines if specialist pressure grouting is authorized."
+      ],
+      "curing_requirements": "Maintain damp curing of cementitious mortar/grout fills to prevent shrinkage pull-back inside the filled cavity.",
+      "quality_verification": [
+        "Confirm complete removal of dust and form-release oil prior to filling.",
+        "Check flush finish, tight perimeter adhesion, and absence of shrinkage hairline cracks."
+      ],
+      "future_monitoring": [
+        "Inspect patched cavities during routine maintenance walks for debonding or moisture staining.",
+        "Maintain UPV test records if deep internal void grouting was performed."
+      ],
+      "is_code_references": [
+        "IS 456:2000 — Plain and Reinforced Concrete (Compaction, placing & durability practices)",
+        "IS 10262:2019 — Concrete Mix Proportioning Guidelines",
+        "IS 13311 (Part 1) — Non-Destructive Testing of Concrete: Ultrasonic Pulse Velocity",
+        "ACI 546R / CPWD Repair Guidelines — Cavity preparation & non-shrink grouting practices"
+      ]
+    },
+    "Efflorescence": {
+      "defect_name": "Efflorescence",
+      "category": "Soluble Salt Crystallization & Moisture Distress",
+      "badge_color": "#0284c7",
+      "description": "Efflorescence is a white or off-white crystalline deposit of soluble salts formed on the hardened concrete surface when moisture migrates outward and evaporates.",
+      "possible_causes": [
+        "Water migration through porous concrete carrying dissolved calcium hydroxide or alkali sulfates/salts.",
+        "Leaking plumbing, poor surface drainage, rising dampness, or defective waterproofing membranes.",
+        "Excessive water-cement ratio or inadequate curing increasing concrete capillary porosity.",
+        "Soluble salts present in mixing water, unwashed aggregates, or adjacent masonry/soil."
+      ],
+      "prevention_methods": [
+        "Maintain an appropriate low water-cement ratio and ensure full concrete compaction and curing.",
+        "Use clean mixing water and washed, chloride/sulfate-checked aggregates.",
+        "Provide effective damp-proof courses, waterproofing membranes, flashing, and surface drainage.",
+        "Seal mortar/construction joints and prevent standing water against concrete faces."
+      ],
+      "recommendations": [
+        "Inspect whether deposits are superficial primary efflorescence or persistent secondary moisture leaching.",
+        "Locate and eliminate the moisture ingress path (plumbing leaks, rainwater runoff, rising damp) before treating the surface.",
+        "Check for concurrent concrete spalling, softening, sulfate deterioration, or steel corrosion.",
+        "Test salt composition if extensive recurrent chalking or concrete flaking is observed."
+      ],
+      "immediate_action": "Trace dampness borders, verify adjacent drains/roofing/plumbing for active leaks, and do not apply non-breathable coatings over wet concrete.",
+      "required_inspection": [
+        "Inspect moisture patterns (damp wall bases, terrace slab edges, pipe sleeves, joint seepages).",
+        "Check whether underlying concrete surface is sound or friable/powdered (potential sulfate attack).",
+        "Measure surface moisture condition before selecting cleaning or breathable water-repellent sealing."
+      ],
+      "recommended_repair_method": "Eliminate the moisture source first, dry-brush accessible powdery salt deposits, rinse cautiously only after waterproofing/drainage repairs if approved, and apply a breathable penetrating water-repellent (e.g., silane/siloxane) on clean dry sound concrete where suitable.",
+      "repair_materials": [
+        "Stiff non-metallic nylon/bristle brushes & clean dry vacuum extraction.",
+        "Approved concrete-safe mild efflorescence cleaner (never unapproved strong acid washes on reinforced concrete).",
+        "Breathable silane/siloxane penetrating water-repellent sealer (on sound, dry substrate).",
+        "Waterproofing membrane / crystalline capillary sealer where seepage repair is specified."
+      ],
+      "required_tools": [
+        "Non-metallic bristle brush, dry soft broom, industrial vacuum",
+        "Moisture meter, pH / conductivity inspection kit where needed",
+        "Low-pressure spray/roller for approved breathable sealer application"
+      ],
+      "actionable_repair_procedure": [
+        "1. Inspect the stained concrete surface and map moisture entry paths.",
+        "2. Check if efflorescence is accompanied by softening, cracking, or steel corrosion.",
+        "3. Rectify leaking pipes, drainage slopes, or defective waterproofing membranes first.",
+        "4. Allow the concrete substrate to dry before surface treatment.",
+        "5. Dry-brush and vacuum loose crystalline salt deposits completely.",
+        "6. Apply an approved mild cleaning wash only if dry brushing is insufficient, then flush with clean water.",
+        "7. Avoid muriatic/hydrochloric acid etching on reinforced concrete.",
+        "8. Once dry, apply an approved breathable penetrating hydrophobic sealer if specified.",
+        "9. Restore damaged joints or breathable coatings as approved.",
+        "10. Monitor periodically after rainfall or moisture cycles for recurrence."
+      ],
+      "safety_precautions": [
+        "Wear dust mask/respirator, goggles, and gloves when brushing airborne salt dust or applying sealers.",
+        "Ensure adequate ventilation if chemical washes or solvent-based sealers are used; protect steel reinforcement from acidic washes."
+      ],
+      "curing_requirements": "Allow substrate to dry fully to manufacturer-specified moisture levels prior to breathable sealer application and keep dry during cure.",
+      "quality_verification": [
+        "Confirm active water seepage has stopped before surface sealing.",
+        "Verify absence of powdery salt residue and check uniform hydrophobic beading after sealer cure."
+      ],
+      "future_monitoring": [
+        "Re-inspect treated walls/slabs after rainy seasons or wet service cycles for salt bloom recurrence.",
+        "Monitor waterproofing flashings, weep holes, and drainage outlets regularly."
+      ],
+      "is_code_references": [
+        "IS 456:2000 — Plain and Reinforced Concrete (Durability, water quality, w/c ratio & curing)",
+        "IS 10262:2019 — Concrete Mix Proportioning Guidelines",
+        "IS 13311 (Part 1 & Part 2) — Non-Destructive Testing (where structural deterioration is suspected)",
+        "ACI 546R / CPWD Repair Guidelines — Concrete surface cleaning & moisture-control practices"
+      ]
+    }
+  }
+}

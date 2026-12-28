@@ -1,0 +1,241 @@
+{
+  "model_name": "4-Class Hardened Concrete MobileNetV3-Small Fusion Ensemble",
+  "backbone": "timm/mobilenetv3_small_100.lamb_in1k (Apache-2.0 ONNX) + V3 Morphology",
+  "model_file": "model/hardened_mobilenetv3_4class_model.joblib",
+  "onnx_file": "model/mobilenetv3_small_100.onnx",
+  "trained_classes": [
+    "Crack",
+    "Honeycombing",
+    "Spalling",
+    "Voids"
+  ],
+  "dataset_audit": {
+    "unique_valid_images": 181,
+    "exact_duplicates_removed": 0,
+    "non_image_or_skipped": 1,
+    "blank_or_featureless_excluded": [
+      {
+        "file": "CRACK\\20251114_124626.jpg",
+        "reason": "Featureless/blank surface with no visible defect edges (edge=0.0000, lap=7.2)"
+      }
+    ],
+    "distinct_scene_clusters": 44,
+    "train_images_unique": 144,
+    "holdout_test_images": 37
+  },
+  "oof_5fold_group_acc_pct": 84.53,
+  "oof_5fold_group_macro_f1_pct": 83.7,
+  "oof_fold_accuracies_pct": [
+    81.08,
+    97.06,
+    67.57,
+    94.59,
+    83.33
+  ],
+  "oof_confusion_matrix": [
+    [
+      70,
+      2,
+      8,
+      1
+    ],
+    [
+      4,
+      22,
+      5,
+      1
+    ],
+    [
+      3,
+      4,
+      32,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      29
+    ]
+  ],
+  "oof_classification_report": {
+    "Crack": {
+      "precision": 0.9090909090909091,
+      "recall": 0.8641975308641975,
+      "f1-score": 0.8860759493670886,
+      "support": 81.0
+    },
+    "Honeycombing": {
+      "precision": 0.7857142857142857,
+      "recall": 0.6875,
+      "f1-score": 0.7333333333333333,
+      "support": 32.0
+    },
+    "Spalling": {
+      "precision": 0.7111111111111111,
+      "recall": 0.8205128205128205,
+      "f1-score": 0.7619047619047619,
+      "support": 39.0
+    },
+    "accuracy": 0.8453038674033149,
+    "macro avg": {
+      "precision": 0.835350044221012,
+      "recall": 0.8430525878442545,
+      "f1-score": 0.8369951778179626,
+      "support": 181.0
+    },
+    "weighted avg": {
+      "precision": 0.8488485434840808,
+      "recall": 0.8453038674033149,
+      "f1-score": 0.8452289370885077,
+      "support": 181.0
+    },
+    "Voids": {
+      "precision": 0.9354838709677419,
+      "recall": 1.0,
+      "f1-score": 0.9666666666666667,
+      "support": 29.0
+    }
+  },
+  "holdout_test_acc_pct": 81.08,
+  "holdout_test_macro_f1_pct": 75.34,
+  "holdout_reliable_coverage_pct": 86.5,
+  "holdout_reliable_acc_pct": 78.12,
+  "confusion_matrix": [
+    [
+      17,
+      2,
+      0,
+      1
+    ],
+    [
+      0,
+      4,
+      1,
+      0
+    ],
+    [
+      0,
+      3,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      6
+    ]
+  ],
+  "classification_report": {
+    "Crack": {
+      "precision": 1.0,
+      "recall": 0.85,
+      "f1-score": 0.918918918918919,
+      "support": 20.0
+    },
+    "Honeycombing": {
+      "precision": 0.4444444444444444,
+      "recall": 0.8,
+      "f1-score": 0.5714285714285714,
+      "support": 5.0
+    },
+    "Spalling": {
+      "precision": 0.75,
+      "recall": 0.5,
+      "f1-score": 0.6,
+      "support": 6.0
+    },
+    "accuracy": 0.8108108108108109,
+    "macro avg": {
+      "precision": 0.7628968253968255,
+      "recall": 0.7875,
+      "f1-score": 0.7533561033561034,
+      "support": 37.0
+    },
+    "weighted avg": {
+      "precision": 0.8612183612183612,
+      "recall": 0.8108108108108109,
+      "f1-score": 0.8209184533508858,
+      "support": 37.0
+    },
+    "Voids": {
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1-score": 0.9230769230769231,
+      "support": 6.0
+    }
+  },
+  "per_class_errors": [
+    {
+      "file": "CRACK\\20251114_120600.jpg",
+      "actual": "Crack",
+      "predicted": "Voids",
+      "top_score_pct": 71.5,
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_120646.jpg",
+      "actual": "Crack",
+      "predicted": "Honeycombing",
+      "top_score_pct": 63.77,
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_120748.jpg",
+      "actual": "Crack",
+      "predicted": "Honeycombing",
+      "top_score_pct": 58.67,
+      "status": "DETECTED"
+    },
+    {
+      "file": "HONEYCOMBING\\IMG_20251106_133941660.jpg",
+      "actual": "Honeycombing",
+      "predicted": "Spalling",
+      "top_score_pct": 87.72,
+      "status": "DETECTED"
+    },
+    {
+      "file": "SPALLING\\IMG_20251106_132552523.jpg",
+      "actual": "Spalling",
+      "predicted": "Honeycombing",
+      "top_score_pct": 95.96,
+      "status": "DETECTED"
+    },
+    {
+      "file": "SPALLING\\IMG_20251106_132554235.jpg",
+      "actual": "Spalling",
+      "predicted": "Honeycombing",
+      "top_score_pct": 86.81,
+      "status": "DETECTED"
+    },
+    {
+      "file": "SPALLING\\IMG_20251106_132607454.jpg",
+      "actual": "Spalling",
+      "predicted": "Honeycombing",
+      "top_score_pct": 88.71,
+      "status": "DETECTED"
+    }
+  ],
+  "selected_thresholds": {
+    "reliable_prob_min": 0.55,
+    "reliable_margin_min": 0.14,
+    "uncertain_prob_floor": 0.36,
+    "max_entropy_norm": 0.85,
+    "ood_unknown_dist": 1.85,
+    "ood_uncertain_dist": 1.4
+  },
+  "unknown_rejection_evaluation": {
+    "synthetic_probe_rejected": 4,
+    "synthetic_probe_count": 4,
+    "unsupported_concrete_rejected": 23,
+    "unsupported_concrete_count": 23,
+    "unsupported_concrete_rejection_pct": 100.0
+  },
+  "is_genuine_model": true,
+  "advisory_only_classes": [
+    "No Defect (Visual Uniformity Screening only \u2014 0 labelled healthy concrete photos on disk; collect 50+ healthy concrete images to train as a 5th class)"
+  ],
+  "duration_seconds": 113.46,
+  "limitations": "Trained on 181 deduplicated hardened concrete images across 4 classes (Crack, Honeycombing, Spalling, Void) after excluding 1 blank image (CRACK/20251114_124626.jpg) and 1 shortcut file. Efflorescence and Segregation are not predicted hardened classes; an internal gate screens unsupported concrete conditions into manual inspection. No Defect uses OpenCV surface uniformity screening because no labelled healthy concrete dataset exists on disk."
+}

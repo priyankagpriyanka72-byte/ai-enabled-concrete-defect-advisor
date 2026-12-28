@@ -1,0 +1,334 @@
+{
+  "model_name": "Improved Illumination-Invariant Concrete Defect Ensemble (V3)",
+  "model_file": "model/improved_concrete_defect_model.joblib",
+  "original_model_preserved": "model\\concrete_defect_classifier_6class.joblib",
+  "trained_classes": [
+    "Segregation",
+    "Honeycombing",
+    "Spalling",
+    "Crack",
+    "Void",
+    "Efflorescence"
+  ],
+  "advisory_only_classes": [
+    "Bleeding"
+  ],
+  "advisory_only_note": "Bleeding has no training dataset images yet; advisory guidance is included, and unknown/untrained conditions trigger UNKNOWN / UNCERTAIN rather than forced prediction.",
+  "dataset_audit": {
+    "unique_valid_images": 296,
+    "exact_duplicates_removed_from_eval": 30,
+    "non_image_or_skipped": 1,
+    "distinct_scene_groups": 161,
+    "train_images_unique": 178,
+    "train_images_with_aug": 637,
+    "val_images": 58,
+    "holdout_test_images": 60
+  },
+  "oof_5fold_group_acc_pct": 59.46,
+  "oof_5fold_group_macro_f1_pct": 58.27,
+  "val_threshold_sweep": [
+    {
+      "reliable_prob_min": 0.38,
+      "reliable_margin_min": 0.08,
+      "validation_coverage_pct": 81.0,
+      "validation_accepted_acc_pct": 57.4,
+      "accepted_false_positive_rate_pct": 42.6,
+      "rejected_correct_fn_rate_pct": 1.7,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.38,
+      "reliable_margin_min": 0.12,
+      "validation_coverage_pct": 74.1,
+      "validation_accepted_acc_pct": 60.5,
+      "accepted_false_positive_rate_pct": 39.5,
+      "rejected_correct_fn_rate_pct": 3.4,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.38,
+      "reliable_margin_min": 0.16,
+      "validation_coverage_pct": 70.7,
+      "validation_accepted_acc_pct": 61.0,
+      "accepted_false_positive_rate_pct": 39.0,
+      "rejected_correct_fn_rate_pct": 5.2,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.42,
+      "reliable_margin_min": 0.08,
+      "validation_coverage_pct": 81.0,
+      "validation_accepted_acc_pct": 57.4,
+      "accepted_false_positive_rate_pct": 42.6,
+      "rejected_correct_fn_rate_pct": 1.7,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.42,
+      "reliable_margin_min": 0.12,
+      "validation_coverage_pct": 74.1,
+      "validation_accepted_acc_pct": 60.5,
+      "accepted_false_positive_rate_pct": 39.5,
+      "rejected_correct_fn_rate_pct": 3.4,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.42,
+      "reliable_margin_min": 0.16,
+      "validation_coverage_pct": 70.7,
+      "validation_accepted_acc_pct": 61.0,
+      "accepted_false_positive_rate_pct": 39.0,
+      "rejected_correct_fn_rate_pct": 5.2,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.46,
+      "reliable_margin_min": 0.08,
+      "validation_coverage_pct": 79.3,
+      "validation_accepted_acc_pct": 56.5,
+      "accepted_false_positive_rate_pct": 43.5,
+      "rejected_correct_fn_rate_pct": 3.4,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.46,
+      "reliable_margin_min": 0.12,
+      "validation_coverage_pct": 72.4,
+      "validation_accepted_acc_pct": 59.5,
+      "accepted_false_positive_rate_pct": 40.5,
+      "rejected_correct_fn_rate_pct": 5.2,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.46,
+      "reliable_margin_min": 0.16,
+      "validation_coverage_pct": 70.7,
+      "validation_accepted_acc_pct": 61.0,
+      "accepted_false_positive_rate_pct": 39.0,
+      "rejected_correct_fn_rate_pct": 5.2,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.5,
+      "reliable_margin_min": 0.08,
+      "validation_coverage_pct": 75.9,
+      "validation_accepted_acc_pct": 59.1,
+      "accepted_false_positive_rate_pct": 40.9,
+      "rejected_correct_fn_rate_pct": 3.4,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.5,
+      "reliable_margin_min": 0.12,
+      "validation_coverage_pct": 72.4,
+      "validation_accepted_acc_pct": 59.5,
+      "accepted_false_positive_rate_pct": 40.5,
+      "rejected_correct_fn_rate_pct": 5.2,
+      "ood_probe_rejection_pct": 100.0
+    },
+    {
+      "reliable_prob_min": 0.5,
+      "reliable_margin_min": 0.16,
+      "validation_coverage_pct": 70.7,
+      "validation_accepted_acc_pct": 61.0,
+      "accepted_false_positive_rate_pct": 39.0,
+      "rejected_correct_fn_rate_pct": 5.2,
+      "ood_probe_rejection_pct": 100.0
+    }
+  ],
+  "selected_thresholds": {
+    "reliable_prob_min": 0.38,
+    "reliable_margin_min": 0.12,
+    "uncertain_prob_floor": 0.28,
+    "max_entropy_norm": 0.88,
+    "ood_unknown_dist": 2.15,
+    "ood_uncertain_dist": 1.65
+  },
+  "holdout_test_acc_pct": 70.0,
+  "holdout_test_macro_f1_pct": 57.92,
+  "holdout_reliable_coverage_pct": 85.0,
+  "holdout_reliable_acc_pct": 76.47,
+  "confusion_matrix": [
+    [
+      7,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      2,
+      1
+    ],
+    [
+      0,
+      2,
+      0,
+      2,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      3,
+      15,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      14
+    ]
+  ],
+  "classification_report": {
+    "Segregation": {
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1-score": 0.875,
+      "support": 8.0
+    },
+    "Honeycombing": {
+      "precision": 0.2,
+      "recall": 0.2,
+      "f1-score": 0.2,
+      "support": 5.0
+    },
+    "Spalling": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 6.0
+    },
+    "Crack": {
+      "precision": 0.8823529411764706,
+      "recall": 0.75,
+      "f1-score": 0.8108108108108109,
+      "support": 20.0
+    },
+    "Void": {
+      "precision": 0.625,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.7142857142857143,
+      "support": 6.0
+    },
+    "Efflorescence": {
+      "precision": 0.8235294117647058,
+      "recall": 0.9333333333333333,
+      "f1-score": 0.875,
+      "support": 15.0
+    },
+    "accuracy": 0.7,
+    "macro avg": {
+      "precision": 0.5676470588235293,
+      "recall": 0.5986111111111111,
+      "f1-score": 0.5791827541827542,
+      "support": 60.0
+    },
+    "weighted avg": {
+      "precision": 0.6958333333333333,
+      "recall": 0.7,
+      "f1-score": 0.693782175032175,
+      "support": 60.0
+    }
+  },
+  "void_holdout_details": [
+    {
+      "file": "HONEYCOMBING\\IMG20251114134123.jpg",
+      "actual": "Honeycombing",
+      "predicted": "Void",
+      "top_score_pct": 58.19,
+      "second_class": "Spalling",
+      "status": "DETECTED"
+    },
+    {
+      "file": "HONEYCOMBING\\IMG_20251114_134128.jpg",
+      "actual": "Honeycombing",
+      "predicted": "Void",
+      "top_score_pct": 80.86,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "CRACK\\20251114_120748.jpg",
+      "actual": "Crack",
+      "predicted": "Void",
+      "top_score_pct": 92.08,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\1.jpeg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 68.38,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\concretesurfaces-bughole-tcm45-1501035.jpg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 93.94,
+      "second_class": "Crack",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\defect_145.jpg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 94.17,
+      "second_class": "Efflorescence",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\defect_84.jpg",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 87.4,
+      "second_class": "Efflorescence",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\images (18).png",
+      "actual": "Void",
+      "predicted": "Void",
+      "top_score_pct": 91.77,
+      "second_class": "Segregation",
+      "status": "DETECTED"
+    },
+    {
+      "file": "VOID\\images (36).jpeg",
+      "actual": "Void",
+      "predicted": "Spalling",
+      "top_score_pct": 29.55,
+      "second_class": "Void",
+      "status": "UNCERTAIN"
+    }
+  ],
+  "baseline_comparison": {
+    "note": "Original model was trained on a random 70/15/15 split with duplicates present, so some test_idx images were in its original training set.",
+    "holdout_acc_pct": 90.0,
+    "oof_baseline_5fold_group_acc_pct": 52.7
+  },
+  "limitations": "Model trained on 296 deduplicated images across 6 classes (Bleeding has no training samples yet). Softmax/voting probabilities are confidence indicators calibrated on a limited validation split, not true probabilities of structural safety. Real-world field performance on unseen buildings/sites requires external test photographs collected across diverse structures.",
+  "duration_seconds": 230.05,
+  "is_genuine_model": true
+}
