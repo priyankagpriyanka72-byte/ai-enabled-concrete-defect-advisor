@@ -2,12 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Concrete Advisor">
     <title>AI ENABLED CONCRETE DEFECT DETECTION AND REPAIR ADVISOR APP</title>
-    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/app_icon_192.png') }}">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/app_icon_192.png') }}">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/app_icon_192.png') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ url_for('static', filename='images/app_icon_192.png') }}">
+    <link rel="apple-touch-icon" sizes="512x512" href="{{ url_for('static', filename='images/app_icon_512.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -28,6 +33,9 @@
                 </div>
             </div>
             <div class="header-status">
+                <button type="button" id="pwa-install-btn" class="btn btn-sm btn-primary" style="display:none;" onclick="installPwaApp()">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Install App
+                </button>
                 <div class="status-indicator">
                     <span class="pulse-dot"></span>
                     <span class="status-text">HARDENED AI: {{ "ACTIVE (4-CLASS MOBILENETV3)" if metadata.is_genuine_model else "MODEL UNAVAILABLE" }}</span>
@@ -949,6 +957,16 @@
                         <li>Evaluates Segregation, Bleeding, Plastic Shrinkage Cracking, Plastic Settlement Cracking, Slump Loss, and Premature Setting.</li>
                         <li>Combines OpenCV visual cue extraction (and MP4/MOV/AVI video frame sampling) with optional slump, temperature, and elapsed time inputs.</li>
                     </ul>
+                </div>
+                <div class="advisory-card">
+                    <h4><i class="fa-solid fa-mobile-screen-button" style="color: #38bdf8;"></i> Mobile App Installation (Android &amp; iPhone PWA)</h4>
+                    <ul class="advisory-list">
+                        <li><strong>Android (Chrome / Edge):</strong> Tap <strong>Install App</strong> in the top bar (when shown) or open browser menu (&vellip;) &rarr; <strong>Install app</strong> / <strong>Add to Home screen</strong>.</li>
+                        <li><strong>iPhone / iPad (Safari):</strong> Open in Safari, tap the <strong>Share</strong> icon (&square;&#x2191;), then choose <strong>Add to Home Screen</strong>.</li>
+                    </ul>
+                    <div id="ios-pwa-hint" style="display:none; margin-top:0.6rem; padding:0.55rem 0.75rem; border-radius:8px; background:rgba(56,189,248,0.12); color:#bae6fd; font-size:0.84rem;">
+                        iPhone detected: tap Safari's <strong>Share</strong> icon and select <strong>Add to Home Screen</strong> to install.
+                    </div>
                 </div>
                 <div class="advisory-card" style="grid-column: 1 / -1;">
                     <h4><i class="fa-solid fa-scale-balanced" style="color: #10b981;"></i> Civil Engineering Advisory &amp; Disclaimer</h4>

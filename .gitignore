@@ -9,9 +9,12 @@ __pycache__/
 venv/
 env/
 
-# Logs & temporary files
+# Logs, local databases & temporary files
 *.log
 *.lnk
+*.db
+*.db-wal
+*.db-shm
 .DS_Store
 Thumbs.db
 New folder/

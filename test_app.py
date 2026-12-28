@@ -33,7 +33,7 @@ os.environ["NUMEXPR_NUM_THREADS"] = "1"
 import cv2
 import numpy as np
 
-from app import app, BASE_DIR, HISTORY_PATH
+from app import app, BASE_DIR, HISTORY_PATH, HISTORY_DB_PATH
 
 
 def _encode_png_bytes(img_bgr):
@@ -48,8 +48,11 @@ class ConcreteDefectAppTests(unittest.TestCase):
         app.config["TESTING"] = True
         cls.client = app.test_client()
         cls._orig_history = None
+        cls._orig_history_db = None
         if HISTORY_PATH.is_file():
             cls._orig_history = HISTORY_PATH.read_text(encoding="utf-8")
+        if HISTORY_DB_PATH.is_file():
+            cls._orig_history_db = HISTORY_DB_PATH.read_bytes()
 
     @classmethod
     def tearDownClass(cls):
@@ -57,6 +60,10 @@ class ConcreteDefectAppTests(unittest.TestCase):
             HISTORY_PATH.write_text(cls._orig_history, encoding="utf-8")
         elif HISTORY_PATH.is_file():
             HISTORY_PATH.unlink()
+        if cls._orig_history_db is not None:
+            HISTORY_DB_PATH.write_bytes(cls._orig_history_db)
+        elif HISTORY_DB_PATH.is_file():
+            HISTORY_DB_PATH.unlink()
 
     def test_01_homepage_and_slab_strengthening_removed(self):
         res = self.client.get("/")
@@ -99,6 +106,21 @@ class ConcreteDefectAppTests(unittest.TestCase):
         # Dedicated backend route removed
         rcc_res = self.client.get("/api/rcc-steps")
         self.assertEqual(rcc_res.status_code, 404)
+
+        # Render healthcheck and PWA endpoints (root-scoped SW + Android/iPhone manifest/meta)
+        self.assertIn('name="apple-mobile-web-app-capable"', html)
+        self.assertIn('href="/manifest.json"', html)
+        hz = self.client.get("/healthz")
+        self.assertEqual(hz.status_code, 200)
+        self.assertTrue(hz.get_json().get("model_loaded"))
+        sw = self.client.get("/sw.js")
+        self.assertEqual(sw.status_code, 200)
+        self.assertEqual(sw.headers.get("Service-Worker-Allowed"), "/")
+        mf = self.client.get("/manifest.json")
+        self.assertEqual(mf.status_code, 200)
+        mf_data = json.loads(mf.data.decode("utf-8"))
+        self.assertEqual(mf_data.get("display"), "standalone")
+        self.assertEqual(mf_data.get("scope"), "/")
 
     def test_02_mobile_css_responsive_rules(self):
         css_path = os.path.join(BASE_DIR, "static", "css", "style.css")

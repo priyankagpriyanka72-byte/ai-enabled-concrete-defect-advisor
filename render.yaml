@@ -2,9 +2,13 @@ services:
   - type: web
     name: concrete-defect-advisor-app
     runtime: python
+    # Free tier uses 512 MB RAM and ephemeral filesystem (sleeps after 15m idle).
+    # For always-on uptime + persistent server disk (/var/data), upgrade to Starter ($7/mo + $0.25/GB/mo disk)
+    # or Standard ($25/mo, 2 GB RAM) in Render Dashboard after explicit approval.
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 app:app
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 2 --max-requests 200 --max-requests-jitter 20 --timeout 120 --preload app:app
+    healthCheckPath: /healthz
     envVars:
       - key: OPENBLAS_NUM_THREADS
         value: "1"
@@ -14,5 +18,7 @@ services:
         value: "1"
       - key: NUMEXPR_NUM_THREADS
         value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
       - key: PYTHON_VERSION
         value: "3.11.9"

@@ -24,6 +24,7 @@ import base64
 import io
 import logging
 import socket
+import sqlite3
 import subprocess
 import threading
 import time
@@ -31,7 +32,7 @@ import urllib.request
 import webbrowser
 from datetime import datetime
 from pathlib import Path
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, render_template, request, jsonify, send_file, make_response
 
 logging.basicConfig(
     level=logging.INFO,
@@ -70,7 +71,29 @@ FOUR_CLASS_MNV3_META_PATH = BASE_DIR / "model" / "hardened_4class_model_metadata
 FOUR_CLASS_META_PATH = BASE_DIR / "model" / "improved_4class_model_metadata.json"
 IMPROVED_META_PATH = BASE_DIR / "model" / "improved_model_metadata.json"
 LEGACY_META_PATH = BASE_DIR / "model" / "model_metadata.json"
-HISTORY_PATH = BASE_DIR / "assessment_history.json"
+
+
+def _resolve_persistent_dir():
+    """Selects Render persistent disk mount (/var/data or env var) when available, else project root."""
+    for env_key in ("PERSISTENT_DATA_DIR", "RENDER_DISK_PATH", "DATA_DIR"):
+        raw = (os.environ.get(env_key) or "").strip()
+        if raw:
+            try:
+                cand = Path(raw)
+                cand.mkdir(parents=True, exist_ok=True)
+                return cand
+            except Exception as exc:
+                logger.warning("Could not initialize %s=%s: %s", env_key, raw, exc)
+    render_disk = Path("/var/data")
+    if render_disk.is_dir() and os.access(render_disk, os.W_OK):
+        return render_disk
+    return BASE_DIR
+
+
+PERSISTENT_DIR = _resolve_persistent_dir()
+HISTORY_PATH = PERSISTENT_DIR / "assessment_history.json"
+HISTORY_DB_PATH = Path(os.environ.get("HISTORY_DB_PATH") or (PERSISTENT_DIR / "assessment_history.db"))
+_HISTORY_LOCK = threading.Lock()
 
 app = Flask(
     __name__,
@@ -115,7 +138,66 @@ def load_app_metadata():
     }
 
 
+from contextlib import contextmanager
+
+
+@contextmanager
+def _get_history_conn():
+    HISTORY_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(HISTORY_DB_PATH), timeout=10)
+    try:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS inspections (
+                seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                inspection_id TEXT UNIQUE NOT NULL,
+                payload_json TEXT NOT NULL
+            )
+            """
+        )
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def _migrate_json_history_if_needed():
+    try:
+        with _HISTORY_LOCK:
+            with _get_history_conn() as conn:
+                count = conn.execute("SELECT COUNT(*) FROM inspections").fetchone()[0]
+                if count == 0 and HISTORY_PATH.is_file():
+                    with open(HISTORY_PATH, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    if isinstance(data, list):
+                        for item in reversed(data[:60]):
+                            if isinstance(item, dict):
+                                iid = str(item.get("inspection_id") or item.get("id") or f"MIG-{int(time.time() * 1000)}")
+                                conn.execute(
+                                    "INSERT OR REPLACE INTO inspections (inspection_id, payload_json) VALUES (?, ?)",
+                                    (iid, json.dumps(item)),
+                                )
+                        conn.commit()
+    except Exception as exc:
+        logger.warning("SQLite history init/migration warning: %s", exc)
+
+
+_migrate_json_history_if_needed()
+
+
 def _load_history():
+    try:
+        with _HISTORY_LOCK:
+            with _get_history_conn() as conn:
+                rows = conn.execute(
+                    "SELECT payload_json FROM inspections ORDER BY seq DESC LIMIT 60"
+                ).fetchall()
+                return [json.loads(r[0]) for r in rows]
+    except Exception as exc:
+        logger.warning("Falling back to JSON history load: %s", exc)
     if HISTORY_PATH.is_file():
         try:
             with open(HISTORY_PATH, "r", encoding="utf-8") as f:
@@ -128,14 +210,65 @@ def _load_history():
 
 
 def _save_history_entry(entry):
-    history = _load_history()
-    history.insert(0, entry)
-    history = history[:50]  # Keep latest 50 assessments
+    iid = str(entry.get("inspection_id") or entry.get("id") or f"INSP-{int(time.time() * 1000)}")
+    with _HISTORY_LOCK:
+        try:
+            with _get_history_conn() as conn:
+                conn.execute("DELETE FROM inspections WHERE inspection_id = ?", (iid,))
+                conn.execute(
+                    "INSERT INTO inspections (inspection_id, payload_json) VALUES (?, ?)",
+                    (iid, json.dumps(entry)),
+                )
+                conn.execute(
+                    "DELETE FROM inspections WHERE seq NOT IN (SELECT seq FROM inspections ORDER BY seq DESC LIMIT 60)"
+                )
+                conn.commit()
+        except Exception as exc:
+            logger.warning("SQLite history save warning: %s", exc)
+        try:
+            rows = _load_history_unlocked()
+            with open(HISTORY_PATH, "w", encoding="utf-8") as f:
+                json.dump(rows[:60], f, indent=2)
+        except Exception:
+            pass
+
+
+def _load_history_unlocked():
     try:
-        with open(HISTORY_PATH, "w", encoding="utf-8") as f:
-            json.dump(history, f, indent=2)
+        with _get_history_conn() as conn:
+            rows = conn.execute("SELECT payload_json FROM inspections ORDER BY seq DESC LIMIT 60").fetchall()
+            return [json.loads(r[0]) for r in rows]
     except Exception:
-        pass
+        return []
+
+
+@app.route("/healthz")
+def healthz():
+    """Render health check endpoint."""
+    return jsonify({
+        "status": "ok",
+        "model_loaded": bool(prediction_service.is_loaded),
+        "classes": prediction_service.classes,
+        "storage_dir": str(PERSISTENT_DIR),
+    }), 200
+
+
+@app.route("/sw.js")
+def service_worker():
+    """Serves root-scoped Service Worker so Android/iOS PWA installs control '/' directly."""
+    resp = make_response((STATIC_DIR / "sw.js").read_text(encoding="utf-8"))
+    resp.mimetype = "application/javascript"
+    resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
+
+
+@app.route("/manifest.json")
+def pwa_manifest():
+    """Serves root-aliased Web App Manifest for Android & iOS Home Screen installation."""
+    resp = make_response((STATIC_DIR / "manifest.json").read_text(encoding="utf-8"))
+    resp.mimetype = "application/manifest+json"
+    return resp
 
 
 @app.route("/")
@@ -386,11 +519,24 @@ def assess_fresh_concrete():
 
 
 def _write_history(history):
-    try:
-        with open(HISTORY_PATH, "w", encoding="utf-8") as f:
-            json.dump(history[:60], f, indent=2)
-    except Exception:
-        pass
+    with _HISTORY_LOCK:
+        try:
+            with _get_history_conn() as conn:
+                conn.execute("DELETE FROM inspections")
+                for item in reversed(history[:60]):
+                    iid = str(item.get("inspection_id") or item.get("id") or f"INSP-{int(time.time() * 1000)}")
+                    conn.execute(
+                        "INSERT OR REPLACE INTO inspections (inspection_id, payload_json) VALUES (?, ?)",
+                        (iid, json.dumps(item)),
+                    )
+                conn.commit()
+        except Exception as exc:
+            logger.warning("SQLite history write warning: %s", exc)
+        try:
+            with open(HISTORY_PATH, "w", encoding="utf-8") as f:
+                json.dump(history[:60], f, indent=2)
+        except Exception:
+            pass
 
 
 @app.route("/api/history", methods=["GET", "POST", "DELETE"])
@@ -417,11 +563,18 @@ def assessment_history():
         return jsonify({"status": "success", "history": items})
 
     if request.method == "DELETE":
-        try:
-            if HISTORY_PATH.is_file():
-                HISTORY_PATH.unlink()
-        except Exception:
-            pass
+        with _HISTORY_LOCK:
+            try:
+                with _get_history_conn() as conn:
+                    conn.execute("DELETE FROM inspections")
+                    conn.commit()
+            except Exception:
+                pass
+            try:
+                if HISTORY_PATH.is_file():
+                    HISTORY_PATH.unlink()
+            except Exception:
+                pass
         return jsonify({"status": "success", "history": []})
 
     payload = request.json or {}

@@ -81,6 +81,8 @@ class MobileNetV3EmbeddingExtractor:
             opts = ort.SessionOptions()
             opts.intra_op_num_threads = 1
             opts.inter_op_num_threads = 1
+            opts.enable_cpu_mem_arena = False
+            opts.enable_mem_pattern = False
             self._session = ort.InferenceSession(
                 str(self.onnx_path),
                 sess_options=opts,

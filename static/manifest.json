@@ -1,8 +1,10 @@
 {
+  "id": "/",
   "name": "AI Enabled Concrete Defect Detection and Repair Advisor App",
   "short_name": "Concrete Advisor",
   "description": "Civil engineering concrete defect detection, prevention & actionable repair advisor app.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0b1120",
@@ -12,13 +14,25 @@
       "src": "/static/images/app_icon_192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/app_icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/static/images/app_icon_512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/app_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

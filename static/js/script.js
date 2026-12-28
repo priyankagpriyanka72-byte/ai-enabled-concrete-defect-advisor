@@ -24,6 +24,8 @@ let reportImageBase64 = null;
 let cameraTarget = "hardened";
 let cameraStream = null;
 let knowledgeBaseData = {};
+let deferredInstallPrompt = null;
+const LOCAL_HISTORY_KEY = "concrete_advisor_history_v1";
 
 const CLASS_COLORS = {
     "Segregation": "#f59e0b",
@@ -44,10 +46,44 @@ document.addEventListener("DOMContentLoaded", () => {
     loadKnowledgeBase();
     loadAssessmentHistory();
     resetReportMeta();
-    if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/static/sw.js").catch(() => {});
-    }
+    initPwaInstallSupport();
 });
+
+function initPwaInstallSupport() {
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+    }
+    const installBtn = document.getElementById("pwa-install-btn");
+    const iosHint = document.getElementById("ios-pwa-hint");
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (iosHint && isIos && !isStandalone) {
+        iosHint.style.display = "block";
+    }
+    window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn && !isStandalone) {
+            installBtn.style.display = "inline-flex";
+        }
+    });
+    window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.style.display = "none";
+    });
+}
+
+async function installPwaApp() {
+    if (!deferredInstallPrompt) {
+        alert("To install on iPhone/iPad: tap Share in Safari and choose 'Add to Home Screen'. On Android Chrome: use browser menu -> 'Install app'.");
+        return;
+    }
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (_) {}
+    deferredInstallPrompt = null;
+    const btn = document.getElementById("pwa-install-btn");
+    if (btn) btn.style.display = "none";
+}
 
 function resetReportMeta() {
     const repDate = document.getElementById("rep_date");
@@ -1282,124 +1318,193 @@ function createSmallThumbnail(b64Src) {
     });
 }
 
+function _readLocalHistory() {
+    try {
+        const raw = localStorage.getItem(LOCAL_HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function _writeLocalHistory(items) {
+    try {
+        localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify((items || []).slice(0, 50)));
+    } catch (_) {}
+}
+
+function _mergeHistoryLists(serverItems, localItems) {
+    const merged = [];
+    const seen = new Set();
+    [...(serverItems || []), ...(localItems || [])].forEach(it => {
+        if (!it || typeof it !== "object") return;
+        const key = String(it.inspection_id || it.id || "");
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        merged.push(it);
+    });
+    return merged.slice(0, 50);
+}
+
 async function saveHistoryEntry(reportPayload) {
     const thumb = await createSmallThumbnail(reportPayload.image_base64);
     const entryPayload = { ...reportPayload, image_base64: thumb };
+    const bodyObj = {
+        inspection_id: reportPayload.inspection_id,
+        timestamp: reportPayload.assessment_date || new Date().toISOString().slice(0, 16).replace("T", " "),
+        project_name: reportPayload.project_name,
+        concrete_type: reportPayload.concrete_type,
+        member_type: reportPayload.member_type,
+        image_ref: reportPayload.image_ref,
+        image_thumbnail: thumb,
+        detected_defect: reportPayload.detected_defect,
+        confidence_score: reportPayload.confidence_display,
+        inspection_status: reportPayload.status_message,
+        assessment_method: reportPayload.assessment_method,
+        status_message: reportPayload.status_message,
+        recommendations: reportPayload.recommendations,
+        repair_procedure: reportPayload.corrective_recommendations,
+        report_payload: entryPayload,
+    };
+    const localNext = _mergeHistoryLists([{ ...bodyObj, id: bodyObj.inspection_id }], _readLocalHistory());
+    _writeLocalHistory(localNext);
+
     fetch("/api/history", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            inspection_id: reportPayload.inspection_id,
-            project_name: reportPayload.project_name,
-            concrete_type: reportPayload.concrete_type,
-            member_type: reportPayload.member_type,
-            image_ref: reportPayload.image_ref,
-            image_thumbnail: thumb,
-            detected_defect: reportPayload.detected_defect,
-            confidence_score: reportPayload.confidence_display,
-            inspection_status: reportPayload.status_message,
-            assessment_method: reportPayload.assessment_method,
-            status_message: reportPayload.status_message,
-            recommendations: reportPayload.recommendations,
-            repair_procedure: reportPayload.corrective_recommendations,
-            report_payload: entryPayload,
-        }),
+        body: JSON.stringify(bodyObj),
     })
         .then(r => r.json())
-        .then(() => {
+        .then(res => {
+            if (res && res.entry) {
+                _writeLocalHistory(_mergeHistoryLists([res.entry], _readLocalHistory()));
+            }
             loadAssessmentHistory();
             alert("Saved to Detection History.");
         })
-        .catch(err => alert("Could not save history: " + err.message));
+        .catch(() => {
+            loadAssessmentHistory();
+            alert("Saved locally to device Detection History.");
+        });
 }
 
 function loadAssessmentHistory() {
-    const q = encodeURIComponent(document.getElementById("history-search-input")?.value || "");
+    const qRaw = (document.getElementById("history-search-input")?.value || "").trim();
+    const q = encodeURIComponent(qRaw);
+    const qLower = qRaw.toLowerCase();
+    const renderItems = items => {
+        const list = document.getElementById("history-list");
+        if (!list) return;
+        const filtered = qLower
+            ? (items || []).filter(it =>
+                [
+                    it.inspection_id, it.id, it.project_name, it.concrete_type,
+                    it.detected_defect, it.inspection_status, it.status_message,
+                    it.member_type, it.timestamp
+                ].join(" ").toLowerCase().includes(qLower)
+            )
+            : (items || []);
+        if (!filtered.length) {
+            list.innerHTML = '<p style="color: var(--text-muted);">No matching inspection records found.</p>';
+            return;
+        }
+        list.innerHTML = "";
+        filtered.forEach(item => {
+            const div = document.createElement("div");
+            div.className = "history-item";
+
+            const leftWrap = document.createElement("div");
+            leftWrap.style.cssText = "display:flex; gap:0.85rem; align-items:center;";
+
+            if (item.image_thumbnail) {
+                const th = document.createElement("img");
+                th.src = item.image_thumbnail;
+                th.alt = "Inspection Thumbnail";
+                th.style.cssText = "width:64px; height:48px; object-fit:cover; border-radius:6px; border:1px solid var(--border-subtle);";
+                leftWrap.appendChild(th);
+            }
+
+            const infoDiv = document.createElement("div");
+            const isFresh = item.concrete_type === "Fresh Concrete";
+
+            const chip = document.createElement("span");
+            chip.className = "class-chip";
+            chip.style.background = isFresh ? "rgba(56,189,248,0.18)" : "rgba(245,158,11,0.18)";
+            chip.style.color = isFresh ? "#38bdf8" : "#fbbf24";
+            chip.textContent = item.concrete_type || "Inspection";
+
+            const titleEl = document.createElement("strong");
+            titleEl.style.marginLeft = "0.5rem";
+            titleEl.textContent = `${item.detected_defect || "Unknown"} (${item.confidence_score || "N/A"})`;
+
+            const metaEl = document.createElement("div");
+            metaEl.style.cssText = "font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;";
+            metaEl.textContent = `ID: ${item.inspection_id || item.id} | Project: ${item.project_name || "Site"} | Member: ${item.member_type || "-"} | ${item.timestamp || ""}`;
+
+            infoDiv.appendChild(chip);
+            infoDiv.appendChild(titleEl);
+            infoDiv.appendChild(metaEl);
+            leftWrap.appendChild(infoDiv);
+            div.appendChild(leftWrap);
+
+            const btnGroup = document.createElement("div");
+            btnGroup.style.cssText = "display:flex; gap:0.5rem; flex-wrap:wrap;";
+
+            const dlBtn = document.createElement("button");
+            dlBtn.className = "btn btn-sm btn-primary";
+            dlBtn.innerHTML = '<i class="fa-solid fa-file-arrow-down"></i> PDF';
+            dlBtn.onclick = () => triggerPdfDownloadFromPayload(item.report_payload || item);
+
+            const editBtn = document.createElement("button");
+            editBtn.className = "btn btn-sm btn-outline";
+            editBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Open';
+            editBtn.onclick = () => populateReportForm(item.report_payload || item);
+
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn btn-sm btn-danger";
+            delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Delete';
+            delBtn.onclick = () => deleteHistoryEntry(item.inspection_id || item.id);
+
+            btnGroup.appendChild(dlBtn);
+            btnGroup.appendChild(editBtn);
+            btnGroup.appendChild(delBtn);
+            div.appendChild(btnGroup);
+            list.appendChild(div);
+        });
+    };
+
     fetch(`/api/history${q ? `?q=${q}` : ""}`)
         .then(r => r.json())
         .then(data => {
-            const list = document.getElementById("history-list");
-            const items = data.history || [];
-            if (!items.length) {
-                list.innerHTML = '<p style="color: var(--text-muted);">No matching inspection records found.</p>';
-                return;
+            const serverItems = data.history || [];
+            if (qRaw) {
+                const merged = _mergeHistoryLists(serverItems, _readLocalHistory());
+                renderItems(merged);
+            } else {
+                const merged = _mergeHistoryLists(serverItems, _readLocalHistory());
+                _writeLocalHistory(merged);
+                renderItems(merged);
             }
-            list.innerHTML = "";
-            items.forEach(item => {
-                const div = document.createElement("div");
-                div.className = "history-item";
-
-                const leftWrap = document.createElement("div");
-                leftWrap.style.cssText = "display:flex; gap:0.85rem; align-items:center;";
-
-                if (item.image_thumbnail) {
-                    const th = document.createElement("img");
-                    th.src = item.image_thumbnail;
-                    th.alt = "Inspection Thumbnail";
-                    th.style.cssText = "width:64px; height:48px; object-fit:cover; border-radius:6px; border:1px solid var(--border-subtle);";
-                    leftWrap.appendChild(th);
-                }
-
-                const infoDiv = document.createElement("div");
-                const isFresh = item.concrete_type === "Fresh Concrete";
-
-                const chip = document.createElement("span");
-                chip.className = "class-chip";
-                chip.style.background = isFresh ? "rgba(56,189,248,0.18)" : "rgba(245,158,11,0.18)";
-                chip.style.color = isFresh ? "#38bdf8" : "#fbbf24";
-                chip.textContent = item.concrete_type || "Inspection";
-
-                const titleEl = document.createElement("strong");
-                titleEl.style.marginLeft = "0.5rem";
-                titleEl.textContent = `${item.detected_defect || "Unknown"} (${item.confidence_score || "N/A"})`;
-
-                const metaEl = document.createElement("div");
-                metaEl.style.cssText = "font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;";
-                metaEl.textContent = `ID: ${item.inspection_id || item.id} | Project: ${item.project_name || "Site"} | Member: ${item.member_type || "-"} | ${item.timestamp || ""}`;
-
-                infoDiv.appendChild(chip);
-                infoDiv.appendChild(titleEl);
-                infoDiv.appendChild(metaEl);
-                leftWrap.appendChild(infoDiv);
-                div.appendChild(leftWrap);
-
-                const btnGroup = document.createElement("div");
-                btnGroup.style.cssText = "display:flex; gap:0.5rem; flex-wrap:wrap;";
-
-                const dlBtn = document.createElement("button");
-                dlBtn.className = "btn btn-sm btn-primary";
-                dlBtn.innerHTML = '<i class="fa-solid fa-file-arrow-down"></i> PDF';
-                dlBtn.onclick = () => triggerPdfDownloadFromPayload(item.report_payload || item);
-
-                const editBtn = document.createElement("button");
-                editBtn.className = "btn btn-sm btn-outline";
-                editBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Open';
-                editBtn.onclick = () => populateReportForm(item.report_payload || item);
-
-                const delBtn = document.createElement("button");
-                delBtn.className = "btn btn-sm btn-danger";
-                delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Delete';
-                delBtn.onclick = () => deleteHistoryEntry(item.inspection_id || item.id);
-
-                btnGroup.appendChild(dlBtn);
-                btnGroup.appendChild(editBtn);
-                btnGroup.appendChild(delBtn);
-                div.appendChild(btnGroup);
-                list.appendChild(div);
-            });
         })
-        .catch(err => console.warn("History load error:", err));
+        .catch(() => renderItems(_readLocalHistory()));
 }
 
 function deleteHistoryEntry(entryId) {
+    const filteredLocal = _readLocalHistory().filter(
+        h => String(h.id) !== String(entryId) && String(h.inspection_id) !== String(entryId)
+    );
+    _writeLocalHistory(filteredLocal);
     fetch(`/api/history/${encodeURIComponent(entryId)}`, { method: "DELETE" })
         .then(() => loadAssessmentHistory())
-        .catch(err => alert("Could not delete record: " + err.message));
+        .catch(() => loadAssessmentHistory());
 }
 
 function clearAssessmentHistory() {
+    _writeLocalHistory([]);
     fetch("/api/history", { method: "DELETE" })
-        .then(() => loadAssessmentHistory());
+        .then(() => loadAssessmentHistory())
+        .catch(() => loadAssessmentHistory());
 }
 
 function triggerPdfDownloadFromPayload(payload) {
