@@ -40,7 +40,6 @@ import streamlit as st
 # Import existing application modules
 import image_processing as ip
 from knowledge_base import DEFECT_ADVISORY
-from prediction_service import prediction_service
 
 # Page Configuration
 st.set_page_config(
@@ -158,9 +157,11 @@ st.markdown("""
 
 # Search candidates for trained models using pathlib
 POSSIBLE_MODEL_LOCATIONS = [
-    # Primary locations
+    # Primary trained 6-class model locations
     MODEL_DIR / "concrete_defect_classifier_6class.joblib",
     APP_DIR / "concrete_defect_classifier_6class.joblib",
+    MODEL_DIR / "improved_concrete_defect_model.joblib",
+    APP_DIR / "improved_concrete_defect_model.joblib",
     # Deep learning Keras / H5 locations (Requirement 6)
     MODEL_DIR / "concrete_defect_classifier_6class.keras",
     MODEL_DIR / "concrete_defect_classifier_6class.h5",
@@ -169,12 +170,12 @@ POSSIBLE_MODEL_LOCATIONS = [
 ]
 
 def audit_model_files():
-    """Audits whether .keras, .h5, or .joblib model files exist using pathlib."""
+    """Audits whether .joblib, .keras, or .h5 model files exist using pathlib."""
     found_models = {}
     for p in POSSIBLE_MODEL_LOCATIONS:
-        if p.is_file():
+        if p.is_file() and p.suffix.lower() not in found_models:
             found_models[p.suffix.lower()] = p
-            
+
     # Also check recursive search if not found in standard paths
     if not found_models:
         for ext in ["*.joblib", "*.keras", "*.h5"]:
@@ -196,31 +197,35 @@ ACTIVE_MODEL_PATH = AVAILABLE_MODELS.get(".joblib") or AVAILABLE_MODELS.get(".ke
 def load_classifier_engine():
     """
     Imports and initializes the classifier engine reliably.
-    Supports both model.classifier and root classifier module structures.
+    Supports both model.classifier and root classifier module structures and surfaces any load error.
     """
     cls_inst = None
-    import_note = ""
+    import_notes = []
 
     # Strategy 1: Standard package import
     try:
-        from model.classifier import classifier
-        if classifier and getattr(classifier, "is_loaded", False):
-            return classifier, "Standard package import ('from model.classifier import classifier')"
-        elif classifier:
-            cls_inst = classifier
+        from model.classifier import classifier as pkg_cls
+        if pkg_cls and getattr(pkg_cls, "is_loaded", False):
+            return pkg_cls, "Standard package import ('from model.classifier import classifier')"
+        elif pkg_cls:
+            cls_inst = pkg_cls
+            if getattr(pkg_cls, "load_error", None):
+                import_notes.append(f"model.classifier load_error: {pkg_cls.load_error}")
     except Exception as e1:
-        import_note += f"Strategy 1 failed: {e1}; "
+        import_notes.append(f"Strategy 1 failed: {e1}")
 
     # Strategy 2: Root module import (if files are placed at repository root)
     if not cls_inst or not getattr(cls_inst, "is_loaded", False):
         try:
-            from classifier import classifier
-            if classifier and getattr(classifier, "is_loaded", False):
-                return classifier, "Root module import ('from classifier import classifier')"
-            elif classifier:
-                cls_inst = classifier
+            from classifier import classifier as root_cls
+            if root_cls and getattr(root_cls, "is_loaded", False):
+                return root_cls, "Root module import ('from classifier import classifier')"
+            elif root_cls:
+                cls_inst = root_cls
+                if getattr(root_cls, "load_error", None):
+                    import_notes.append(f"classifier load_error: {root_cls.load_error}")
         except Exception as e2:
-            import_note += f"Strategy 2 failed: {e2}; "
+            import_notes.append(f"Strategy 2 failed: {e2}")
 
     # Strategy 3: Dynamic module loader via pathlib
     if not cls_inst or not getattr(cls_inst, "is_loaded", False):
@@ -234,15 +239,17 @@ def load_classifier_engine():
                 mod = importlib.util.module_from_spec(spec)
                 sys.modules["classifier_dyn"] = mod
                 spec.loader.exec_module(mod)
-                cls_inst = getattr(mod, "classifier", None)
-                if cls_inst and getattr(cls_inst, "is_loaded", False):
-                    return cls_inst, f"Dynamic module load from {target_py}"
+                dyn_cls = getattr(mod, "classifier", None)
+                if dyn_cls and getattr(dyn_cls, "is_loaded", False):
+                    return dyn_cls, f"Dynamic module load from {target_py}"
+                if dyn_cls and getattr(dyn_cls, "load_error", None):
+                    import_notes.append(f"Dynamic load_error: {dyn_cls.load_error}")
             except Exception as e3:
-                import_note += f"Strategy 3 failed: {e3}; "
+                import_notes.append(f"Strategy 3 failed: {e3}")
 
     if cls_inst and getattr(cls_inst, "is_loaded", False):
         return cls_inst, "Classifier loaded"
-    return None, import_note
+    return None, " | ".join(dict.fromkeys(import_notes)) or "Unknown classifier load failure"
 
 classifier, load_method_note = load_classifier_engine()
 is_model_ready = classifier is not None and getattr(classifier, "is_loaded", False)
@@ -250,6 +257,8 @@ DEMO_MODE = not is_model_ready  # Requirement 9: Demonstration mode flag
 
 # Helper function to load metadata safely
 def get_metadata():
+    if is_model_ready and getattr(classifier, "metadata", None):
+        return classifier.metadata
     meta_path = MODEL_DIR / "model_metadata.json"
     if not meta_path.is_file():
         meta_path = APP_DIR / "model_metadata.json"
@@ -281,16 +290,27 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Demonstration Mode Alert (Requirements 9 & 10)
+# Demonstration Mode Alert (Requirements 9, 10 & 12: never suppress unless genuinely loaded)
 if DEMO_MODE:
-    st.warning("""
-    ⚠️ **Trained Model Unavailable – Application Running in Demonstration Mode**
-    
-    The trained model weights file (`model/improved_concrete_defect_model.joblib` / `model/concrete_defect_classifier_6class.joblib`) was not detected in the deployed repository.
-    
-    - **Active Operational Features:** Concrete surface image validation (screening non-concrete objects), OpenCV edge/cavity texture analysis, and the civil engineering repair advisory remain **100% functional**.
-    - **Genuine AI Policy:** In demonstration mode, automated classifications are paused. **No fake model weights or random predictions are generated.**
-    """)
+    file_missing_on_disk = ACTIVE_MODEL_PATH is None or not Path(ACTIVE_MODEL_PATH).is_file()
+    if file_missing_on_disk:
+        st.warning("""
+        ⚠️ **Trained Model Unavailable – Application Running in Demonstration Mode**
+
+        Model weights file not found on GitHub (`model/improved_concrete_defect_model.joblib` / `model/concrete_defect_classifier_6class.joblib`).
+
+        - **Active Operational Features:** Concrete surface image validation (screening non-concrete objects), OpenCV edge/cavity texture analysis, and the civil engineering repair advisory remain **100% functional**.
+        - **Genuine AI Policy:** In demonstration mode, automated classifications are paused. **No fake model weights or random predictions are generated.**
+        """)
+    else:
+        st.warning(f"""
+        ⚠️ **Trained Model Found But Failed to Load – Application Running in Demonstration Mode**
+
+        Model file located at `{ACTIVE_MODEL_PATH}`, but loading failed (`{load_method_note}`).
+
+        - **Active Operational Features:** Concrete surface image validation, OpenCV edge/cavity texture analysis, and civil engineering repair advisory remain **100% functional**.
+        - **Genuine AI Policy:** No fake model weights or random predictions are generated.
+        """)
     with st.expander("🔍 Deployment Diagnostic Details & Fix Instructions", expanded=False):
         d_c1, d_c2 = st.columns(2)
         with d_c1:
@@ -310,10 +330,10 @@ if DEMO_MODE:
            - `__init__.py`
            - `classifier.py`
            - `architecture.py`
-           - `concrete_defect_classifier_6class.joblib`
+           - `concrete_defect_classifier_6class.joblib` (and/or `improved_concrete_defect_model.joblib`)
            - `model_metadata.json`
-        3. Push the updated `streamlit_app.py` to GitHub.
-        4. In your Streamlit Cloud dashboard, click **Manage app** → **Reboot App**.
+        3. Ensure `scikit-learn==1.9.1` is pinned in `requirements.txt`.
+        4. Push updates to GitHub and click **Manage app** → **Reboot App** on Streamlit Cloud.
         """)
 
 # Sidebar Navigation & Quick Stats
@@ -327,7 +347,10 @@ with st.sidebar:
         st.info(f"📊 **Hold-out Test Accuracy:** {metadata.get('test_accuracy_pct', 79.59)}%")
     else:
         st.warning("🟠 **Status:** Demonstration Mode")
-        st.caption("Model weights file not found on GitHub. Surface validation and advisory modules remain active.")
+        if ACTIVE_MODEL_PATH and Path(ACTIVE_MODEL_PATH).is_file():
+            st.caption(f"Model found at {ACTIVE_MODEL_PATH.name} but failed to load: {load_method_note}")
+        else:
+            st.caption("Model weights file not found on GitHub. Surface validation and advisory modules remain active.")
         
     st.markdown("---")
     st.markdown("### Supported Defect Classes")

@@ -44,13 +44,16 @@ except ImportError:
 
 def _resolve_model_path():
     """
-    Checks whether a trained .keras, .h5, or .joblib model file exists,
+    Checks whether a trained .joblib, .keras, or .h5 model file exists,
     using pathlib to construct reliable model file paths relative to the application directory.
     """
     candidates = [
         MODEL_DIR / "concrete_defect_classifier_6class.joblib",
         ROOT_DIR / "model" / "concrete_defect_classifier_6class.joblib",
         ROOT_DIR / "concrete_defect_classifier_6class.joblib",
+        MODEL_DIR / "improved_concrete_defect_model.joblib",
+        ROOT_DIR / "model" / "improved_concrete_defect_model.joblib",
+        ROOT_DIR / "improved_concrete_defect_model.joblib",
         MODEL_DIR / "concrete_defect_classifier_6class.keras",
         MODEL_DIR / "concrete_defect_classifier_6class.h5",
         ROOT_DIR / "model" / "concrete_defect_classifier_6class.keras",
@@ -61,9 +64,9 @@ def _resolve_model_path():
     for c in candidates:
         if c.is_file():
             return c
-            
+
     # Recursive search within repository using rglob
-    for pattern in ["*6class*.joblib", "*classifier*.joblib", "*.keras", "*.h5"]:
+    for pattern in ["*6class*.joblib", "improved_concrete_defect_model.joblib", "*classifier*.joblib", "*.keras", "*.h5"]:
         for p in ROOT_DIR.rglob(pattern):
             if p.is_file():
                 return p
@@ -74,6 +77,7 @@ class ConcreteDefectClassifier:
         self.is_loaded = False
         self.model = None
         self.scaler = None
+        self.feature_version = "legacy_6class"
         self.classes = CLASSES_6
         self.metadata = {}
         self.model_path = Path(model_path) if model_path else None
@@ -94,6 +98,9 @@ class ConcreteDefectClassifier:
                     self.classes = bundle.get("classes", CLASSES_6)
                     self.scaler = bundle.get("scaler")
                     self.model = bundle.get("model")
+                    self.feature_version = bundle.get("feature_version", "legacy_6class")
+                    if self.model is None:
+                        raise ValueError("Loaded joblib bundle has missing 'model' object.")
                     self.is_loaded = True
                     self.model_type = "joblib_ensemble"
                     self.load_error = None
@@ -109,7 +116,14 @@ class ConcreteDefectClassifier:
                     return
 
                 # Load metadata
-                meta_path = target_path.parent / "model_metadata.json"
+                meta_name = (
+                    "improved_model_metadata.json"
+                    if "improved_concrete_defect_model" in target_path.name
+                    else "model_metadata.json"
+                )
+                meta_path = target_path.parent / meta_name
+                if not meta_path.is_file():
+                    meta_path = target_path.parent / "model_metadata.json"
                 if not meta_path.is_file():
                     meta_path = MODEL_DIR / "model_metadata.json"
                 if meta_path.is_file():
@@ -120,8 +134,8 @@ class ConcreteDefectClassifier:
 
                 print(f"[Classifier] Successfully loaded genuine trained model from {target_path}")
             except Exception as e:
-                self.load_error = str(e)
-                print(f"[Classifier] Failed to load model weights: {e}")
+                self.load_error = f"{type(e).__name__}: {e}"
+                print(f"[Classifier] Failed to load model weights from {target_path}: {self.load_error}")
                 self.is_loaded = False
         else:
             self.load_error = "Model weights file (.joblib, .keras, or .h5) not found on disk."
@@ -205,7 +219,7 @@ class ConcreteDefectClassifier:
             }
 
         # Defect is present -> run trained model inference
-        if not self.is_loaded or self.model is None or self.scaler is None:
+        if not self.is_loaded or self.model is None or (self.feature_version == "legacy_6class" and self.scaler is None):
             return {
                 "predicted_class": "Unavailable",
                 "is_no_defect": False,
@@ -216,9 +230,13 @@ class ConcreteDefectClassifier:
                 "message": "AI model weights not loaded. System operating in demonstration mode."
             }
 
-        # Extract features
-        features = extract_features(img_bgr)
-        scaled_feat = self.scaler.transform([features])
+        # Extract features matching the loaded trained bundle
+        if self.feature_version == "v3_morphology_141":
+            import image_preprocessing as ipp
+            features = ipp.extract_concrete_features(img_bgr)
+        else:
+            features = extract_features(img_bgr)
+        scaled_feat = self.scaler.transform([features]) if self.scaler is not None else np.asarray([features], dtype=np.float32)
         
         # Probabilities from soft voting ensemble
         probs = self.model.predict_proba(scaled_feat)[0]
